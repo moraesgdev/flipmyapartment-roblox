@@ -1,0 +1,4 @@
+std = "roblox"
+
+[config]
+# Lune test files use Lune globals; they are linted separately.
