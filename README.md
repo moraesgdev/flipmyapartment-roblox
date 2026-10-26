@@ -113,6 +113,21 @@ luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@rob
 
 4. **Studio (NOT RUN by the agent):** open `build/FlipMyApartment.rbxlx` (or `rojo serve` + plugin), press Play and expect `[Boot] Data valid: config v1, 30 furniture, 6 customers` in the server output and `[Client] Shared contracts loaded: 30 furniture, 6 customers` in the client output.
 
+## F3 roll + inventory (Studio QA)
+
+Profiles are **ephemeral test data until F6**: nothing is saved, and the HUD shows "TEST PROFILE · NOT SAVED". In Studio, a profile starts with `debug.studioEphemeralStartCoins` (3100, one full pity window); live servers use `currency.startCoins` (ADR-0007).
+
+1. Build the main place (PowerShell, repository root):
+
+```powershell
+New-Item -ItemType Directory -Force build | Out-Null; rojo build default.project.json -o build/FlipMyApartment.rbxlx
+```
+
+2. Open `build/FlipMyApartment.rbxlx` and press Play. Expected server log: `[Boot] Gameplay services ready (F3: roll + inventory, EPHEMERAL profiles)`.
+3. Press **ROLL**: the reveal shows the 3D item, its rarity and the pity tag if applicable; coins drop by 60 and the item appears in **INVENTORY**. **ODDS** shows the published odds.
+4. Pity: roll until the counter reaches "EPIC+ GUARANTEED NEXT"; the next roll must be Epic or Legendary.
+5. Two players: Test tab → Clients and Servers → 2 players → Start. Each player's coins and inventory must stay independent.
+
 ## F2 showroom (visual review)
 
 The showroom builds all 30 furniture models in a 6 × 5 grid (rows = styles, columns = categories) with labels. It runs **only in Studio** and only in the place built from `showroom.project.json`. The live place never enables it (ADR-0005).
