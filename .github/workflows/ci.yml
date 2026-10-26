@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  ROKIT_VERSION: "1.2.0"
+  # Must match the luau-lsp pin in rokit.toml.
+  LUAU_LSP_VERSION: "1.70.1"
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rokit
+        run: |
+          curl -sSfL -o rokit.zip "https://github.com/rojo-rbx/rokit/releases/download/v${ROKIT_VERSION}/rokit-${ROKIT_VERSION}-linux-x86_64.zip"
+          unzip -q rokit.zip -d "$RUNNER_TEMP/rokit"
+          rm rokit.zip
+          "$RUNNER_TEMP/rokit/rokit" self-install
+          echo "$HOME/.rokit/bin" >> "$GITHUB_PATH"
+
+      - name: Install pinned tools
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          rokit authenticate github --token "$GITHUB_TOKEN"
+          rokit install --no-trust-check
+
+      - name: Tool versions
+        run: |
+          rojo --version
+          stylua --version
+          selene --version
+          luau-lsp --version
+          lune --version
+
+      - name: Deterministic tests (Lune)
+        run: lune run tests/run.luau
+
+      - name: Rojo build
+        run: rojo build default.project.json -o build/FlipMyApartment.rbxlx
+
+      - name: Format (StyLua)
+        run: stylua --check src tests
+
+      - name: Lint (Selene)
+        run: selene src
+
+      - name: Strict type check (luau-lsp)
+        run: |
+          rojo sourcemap default.project.json -o sourcemap.json
+          mkdir -p .tooling
+          curl -sSfL -o .tooling/globalTypes.d.luau "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/${LUAU_LSP_VERSION}/scripts/globalTypes.d.luau"
+          luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@roblox=.tooling/globalTypes.d.luau src
