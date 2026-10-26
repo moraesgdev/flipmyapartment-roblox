@@ -113,6 +113,26 @@ luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@rob
 
 4. **Studio (NOT RUN by the agent):** open `build/FlipMyApartment.rbxlx` (or `rojo serve` + plugin), press Play and expect `[Boot] Data valid: config v1, 30 furniture, 6 customers` in the server output and `[Client] Shared contracts loaded: 30 furniture, 6 customers` in the client output.
 
+## F2 showroom (visual review)
+
+The showroom builds all 30 furniture models in a 6 × 5 grid (rows = styles, columns = categories) with labels. It runs **only in Studio** and only in the place built from `showroom.project.json`. The live place never enables it (ADR-0005).
+
+1. Build the showroom place from the repository root (PowerShell):
+
+```powershell
+New-Item -ItemType Directory -Force build | Out-Null; rojo build showroom.project.json -o build/Showroom.rbxlx
+```
+
+2. Open `build/Showroom.rbxlx` in Studio and press Play. The grid stands in front of the spawn point.
+3. Press F9 → Log → Server. Expect `[Showroom] Built 30 items ... 0 QA failures`, followed by one inspection line per item.
+4. Capture the review images listed in `docs/16-ART-REVIEW-RUBRIC.md` §5.
+
+To regenerate the builder QA table without Studio:
+
+```bash
+lune run tools/inspect_furniture.luau
+```
+
 ## Specification checks
 
 ```bash
