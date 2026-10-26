@@ -1,6 +1,6 @@
 # Phase Report — F2 / Flip My Apartment
 
-> **Status:** source/build/automated PASS · Studio runtime **NOT RUN** · **Visual gate: PENDING owner approval** · **Date:** 2026-10-26 · **Owner/agent:** Matheus / Claude · **Branch/commit:** `feat/f2-showroom` @ `554658a` (+ this report)
+> **Status:** iteration 2 (art direction v2, ADR-0006) · source/build/automated PASS · Studio boot of iteration 1 confirmed by owner · **Visual gate: PENDING owner approval** · **Date:** 2026-10-26 · **Owner/agent:** Matheus / Claude · **Branch/commit:** `feat/f2-showroom` @ `554658a` (+ this report)
 
 ## Five-line pre-implementation plan
 
@@ -30,21 +30,34 @@
 
 | Check | Exact command | Result |
 |---|---|---|
-| Deterministic tests | `lune run tests/run.luau` | **PASS**: `36 passed, 0 failed` |
-| Builder QA | `lune run tools/inspect_furniture.luau` | **PASS**: 30 items, 0 failures, 561 furniture parts total |
+| Deterministic tests | `lune run tests/run.luau` | **PASS**: `40 passed, 0 failed` |
+| Builder QA | `lune run tools/inspect_furniture.luau` | **PASS**: 30 items, 0 failures, 592 furniture parts total |
 | Rojo build | `rojo build default.project.json …` and `rojo build showroom.project.json …` | **PASS** |
 | Showroom gate isolation | grep of the serialized attribute in both builds | **PASS**: present only in `Showroom.rbxlx` |
 | Format / lint | `stylua --check src tests tools` / `selene src` | **PASS**: 0 errors, 0 warnings |
-| Strict types | `luau-lsp analyze … src` | **PASS**: 0 diagnostics (it caught 21 real errors from mixed-type tables earlier; all fixed) |
+| Strict types | `luau-lsp analyze … src` | **PASS**: 0 diagnostics (caught 21 mixed-type-table errors in iteration 1 and 2 loop-typing errors in iteration 2; all fixed) |
 
 ## Verified: Roblox Studio runtime
 
-- **NOT RUN.** The agent has no Studio access. Lune builds real Instances but does not render them.
-- Owner steps: README "F2 showroom". Expected server log: `[Showroom] Built 30 items in … ms, 561 furniture parts, 3 idle animations, 0 QA failures`.
+- **Iteration 1: run by owner (2026-10-26).** The showroom built and rendered all 30 items with labels (owner screenshots). The `"../X"` string requires work in Studio.
+- **Iteration 2: NOT RUN.** Owner steps: README "F2 showroom". Expected server log: `[Showroom] Built 30 items in … ms, 592 furniture parts, 19 RGB parts, 3 idle animations, 0 QA failures`.
 
 ## Visual evidence
 
 **NOT AVAILABLE**: pending owner captures (docs/16 §5): `showroom-all-30.png`, six `showroom-<style>.png` and runtime notes. The inspection table is available at `docs/reports/F2/showroom-inspection.txt`.
+
+## Iteration 2 — owner feedback and art direction v2
+
+**Owner feedback on iteration 1 (paraphrased):** good, but it does not look like an RNG game. It is missing RGB on Gamer items, luxury on the rarest items and a powerful, professional finish. The owner chose the **Intenso** level (ADR-0006).
+
+| Change | Where |
+|---|---|
+| Scene: Future lighting, bloom, color correction, atmosphere | project files + `Visual/LightingSetup.luau`, applied by `Main.server` |
+| Rarity language: sparkles (Rare 2/s, Epic 4/s, Legendary 8/s) and light (Epic r6, Legendary r12) in the rarity color, on one `RarityAura` part per Rare+ item | `Primitives.finish` |
+| Neon caps per rarity (Epic 4, Legendary 6) plus Gamer RGB bonus (+3) | `GameConfig.visual`, `Primitives.neonCap` |
+| Animated RGB on every Gamer item (19 parts), one central loop | `kit.rgb`, `RarityVfx.startRgbCycle` |
+| Luxury: medallions, gold posts with crystal finials, gold rims, warm Neon glow; metal and glass reflectance | `Builders/Luxury.luau`, `Primitives.configure` |
+| Showroom: spacing 14, rarity-trimmed podiums, stud-sized labels (no overlap) with Epic/Legendary gradient, style and category headers | `ShowroomGenerator.luau` |
 
 ## Adversarial / security review
 
@@ -55,13 +68,13 @@
 
 | Rarity | Budget | Items: parts (incl. Root) |
 |---|---|---|
-| Common | 40 | modern_sofa 19, modern_lamp 15, gamer_sofa 21, gamer_table 17, rustic_bed 17, rustic_lamp 22, minimalist_sofa 14, minimalist_table 13, cozy_table 11, cozy_decor 15 |
+| Common | 40 | modern_sofa 19, modern_lamp 15, gamer_sofa 22, gamer_table 18, rustic_bed 17, rustic_lamp 22, minimalist_sofa 14, minimalist_table 13, cozy_table 11, cozy_decor 15 |
 | Uncommon | 45 | modern_bed 13, rustic_sofa 22, rustic_table 13, minimalist_bed 8, cozy_bed 15, cozy_lamp 13 |
-| Rare | 55 | modern_table 16, gamer_bed 19, rustic_decor 15, minimalist_lamp 21, luxury_table 15, cozy_sofa 18 |
-| Epic | 65 | modern_decor 28, gamer_lamp 27, minimalist_decor 8, luxury_sofa 36, luxury_lamp 19 |
-| Legendary | 80 | gamer_decor 30, luxury_bed 31, luxury_decor 30 |
+| Rare | 55 | modern_table 17, gamer_bed 20, rustic_decor 16, minimalist_lamp 22, luxury_table 18, cozy_sofa 19 |
+| Epic | 65 | modern_decor 29, gamer_lamp 28, minimalist_decor 9, luxury_sofa 40, luxury_lamp 22 |
+| Legendary | 80 | gamer_decor 31, luxury_bed 39, luxury_decor 32 |
 
-- Legendary effects: 1 PointLight (range 8, brightness 0.6) and 1 ParticleEmitter (5/s) per Legendary item; idle 0.15 studs at 0.3 Hz on one part. All values come from GameConfig.
+- Counts include Root and, for Rare+, the invisible `RarityAura`. Effects per tier follow ADR-0006: 14 emitters and 8 lights across the showroom (6 Rare, 5 Epic, 3 Legendary), 19 RGB parts, 3 idle parts. All values come from GameConfig.
 - FPS and frame time: **not measured** (needs Studio). Build time is printed by the showroom script.
 - Owner visual decision: **PENDING**.
 
@@ -84,10 +97,10 @@
 
 | Severity | Issue | Impact | Next action |
 |---|---|---|---|
-| P1 | Look not yet seen by anyone | Builders may need art iteration | Owner reviews the showroom; per-item feedback |
+| P1 | Iteration 2 look not yet seen | May need another art pass | Owner reviews the showroom; per-item feedback |
+| P1 | Effects and Future lighting cost unmeasured | Possible FPS drop on low-end mobile with many Rare+ items | Measure in Studio (MicroProfiler) and on a phone during F4 apartment QA |
 | P2 | Corner-based bounds overstate round parts slightly | QA errs on the strict side | Accept; compare with `GetBoundingBox` in Studio if needed |
-| P2 | Idle tween runs on the server in the preview | Replicated CFrame updates (3 parts) | Fine for Studio preview; move to the client in F4 world placement |
-| P2 | `"../X"` string requires (Visual → shared) not yet run in Studio | Loud boot error if unsupported | Owner Play of `Showroom.rbxlx` confirms |
+| P2 | Idle tween and RGB loop run on the server in the preview | Replicated CFrame/color updates (3 + 19 parts) | Fine for Studio preview; run on the client for the F4 apartment |
 
 ## Next phase (do not implement)
 

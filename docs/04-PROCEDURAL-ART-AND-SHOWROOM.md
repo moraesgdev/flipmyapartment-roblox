@@ -59,17 +59,19 @@ The IDs here correspond 1:1 to `data/furniture-catalog.seed.json`; naming is imm
 - **Luxury:** richer trim/tuft geometry, contrasting premium materials, restrained gold, selective effects.
 - **Cozy:** rounded soft volume, fabrics, warm palette, layered cushions/blankets.
 
-## 5. Rarity expression (adds identity, not visual noise)
+## 5. Rarity expression (RNG rarity language — ADR-0006)
 
-| Tier | Visual treatment | Hard limit |
-|---|---|---|
-| Common | polished silhouette and one material highlight | ≤40 BaseParts total |
-| Uncommon | extra seams/trim details | ≤45 BaseParts |
-| Rare | material contrast and characteristic subassembly | ≤55 BaseParts |
-| Epic | up to 2 subtle Neon-accent parts | ≤65 BaseParts |
-| Legendary | selective particles, PointLight and restrained idle on one subassembly | ≤80 BaseParts |
+> Updated 2026-10-26 by ADR-0006 (owner chose the "Intenso" level after the first showroom review). Every number below lives in `GameConfig.visual` (`neonMaxPartsByRarity`, `gamerStyleNeonBonusParts`, `rarityEffects`, `rarityColors`); the table restates the baseline.
 
-Legendary VFX caps: `particlesPerSecond ≤ 5`, `light range ≤ 8 studs`, `brightness ≤ 0.6`, `idle amplitude ≤ 0.15 studs` and `idle ≤ 0.3 Hz` (all from `GameConfig`). If animated, animate *one isolated decorative part* rather than full model world transform to avoid moving occupancy/collision unexpectedly. Avoid per-instance `RunService.Heartbeat` loops: batch/update at a low centralized frequency or use TweenService with cleanup. Disable particles and idle in thumbnail/test contexts as appropriate. Do not claim low cost without a Studio performance reading.
+| Tier | Visual treatment | Neon cap | Effects (rarity color) | Hard limit |
+|---|---|---|---|---|
+| Common | polished silhouette and one material highlight | 0 | none | ≤40 BaseParts total |
+| Uncommon | extra seams/trim details | 0 | none | ≤45 BaseParts |
+| Rare | material contrast and characteristic subassembly | 0 | 2 sparkles/s | ≤55 BaseParts |
+| Epic | Neon accents | 4 | 4 sparkles/s + PointLight range 6, brightness 0.8 | ≤65 BaseParts |
+| Legendary | Neon accents, idle on one subassembly | 6 | 8 sparkles/s + PointLight range 12, brightness 1.2 | ≤80 BaseParts |
+
+Gamer items add up to `gamerStyleNeonBonusParts` (3) hue-cycling RGB Neon parts at any rarity. Sparkles and lights sit on one invisible `RarityAura` part per Rare+ item (counted in the budget, excluded from bounds QA). Legendary idle: `idle amplitude ≤ 0.15 studs` and `idle ≤ 0.3 Hz`. If animated, animate *one isolated decorative part* rather than full model world transform to avoid moving occupancy/collision unexpectedly. Avoid per-instance `RunService.Heartbeat` loops: batch/update at a low centralized frequency (RGB uses one central loop) or use TweenService with cleanup. Disable particles and idle in thumbnail/test contexts as appropriate. Do not claim low cost without a Studio performance reading.
 
 ## 6. Required builder contract
 
