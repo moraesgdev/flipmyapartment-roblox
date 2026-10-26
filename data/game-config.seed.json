@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "currency": {
+    "startCoins": 250,
+    "rollCost": 60,
+    "minCoins": 0,
+    "maxCoins": 2000000000,
+    "integerOnly": true
+  },
+  "rarity": {
+    "weights": {
+      "Common": 60,
+      "Uncommon": 25,
+      "Rare": 10,
+      "Epic": 4,
+      "Legendary": 1
+    },
+    "tierRank": {
+      "Common": 0,
+      "Uncommon": 1,
+      "Rare": 2,
+      "Epic": 3,
+      "Legendary": 4
+    },
+    "luckBonusPerLevel": 0.1,
+    "pityThreshold": 50,
+    "pityEligible": [
+      "Epic",
+      "Legendary"
+    ],
+    "catalogItemWeightDefault": 1,
+    "luckTierExponentStep": 0.5,
+    "randomUnitEpsilon": 1e-09
+  },
+  "rolling": {
+    "baseCooldownSeconds": 3.0,
+    "cooldownReductionPerSpeedLevelSeconds": 0.2,
+    "minCooldownSeconds": 0.8,
+    "maxRollsPerAutoLoop": 1
+  },
+  "furnitureBaseValues": {
+    "modern_sofa": 110,
+    "modern_bed": 160,
+    "modern_table": 205,
+    "modern_lamp": 90,
+    "modern_decor": 290,
+    "gamer_sofa": 115,
+    "gamer_bed": 220,
+    "gamer_table": 105,
+    "gamer_lamp": 285,
+    "gamer_decor": 540,
+    "rustic_sofa": 145,
+    "rustic_bed": 120,
+    "rustic_table": 150,
+    "rustic_lamp": 85,
+    "rustic_decor": 225,
+    "minimalist_sofa": 115,
+    "minimalist_bed": 160,
+    "minimalist_table": 105,
+    "minimalist_lamp": 210,
+    "minimalist_decor": 295,
+    "luxury_sofa": 335,
+    "luxury_bed": 590,
+    "luxury_table": 315,
+    "luxury_lamp": 305,
+    "luxury_decor": 625,
+    "cozy_sofa": 210,
+    "cozy_bed": 160,
+    "cozy_table": 110,
+    "cozy_lamp": 155,
+    "cozy_decor": 95
+  },
+  "placement": {
+    "studsPerMeter": 3.0,
+    "gridSizeStuds": 0.5,
+    "safetyMarginStuds": 0.15,
+    "maxInventoryItems": 250,
+    "maxPlacementSlotsInitial": 8,
+    "maxPlacementSlots": 24,
+    "maxOccupancyRatio": 0.65,
+    "maxModelPartsTotalPerApartment": 1600,
+    "dimensionMetersByCategory": {
+      "Sofa": [
+        2.2,
+        0.9,
+        0.85
+      ],
+      "Bed": [
+        2.0,
+        1.6,
+        0.75
+      ],
+      "Table": [
+        1.4,
+        0.8,
+        0.75
+      ],
+      "Lamp": [
+        0.45,
+        0.45,
+        1.65
+      ],
+      "Decor": [
+        0.65,
+        0.65,
+        0.85
+      ]
+    },
+    "partBudgetByRarity": {
+      "Common": 40,
+      "Uncommon": 45,
+      "Rare": 55,
+      "Epic": 65,
+      "Legendary": 80
+    },
+    "apartmentTiers": [
+      {
+        "tier": 1,
+        "widthStuds": 30,
+        "depthStuds": 24,
+        "unlockCost": 0
+      },
+      {
+        "tier": 2,
+        "widthStuds": 42,
+        "depthStuds": 30,
+        "unlockCost": 3800
+      },
+      {
+        "tier": 3,
+        "widthStuds": 54,
+        "depthStuds": 36,
+        "unlockCost": 11000
+      }
+    ]
+  },
+  "occupancy": {
+    "minimumFactor": 0.55,
+    "idealFromRatio": 0.12,
+    "idealToRatio": 0.35,
+    "maxRatio": 0.65,
+    "overcrowdedFactor": 0.6
+  },
+  "offers": {
+    "styleBaseMultiplier": 0.6,
+    "styleAffinityMultiplier": 0.8,
+    "randomMin": 0.9,
+    "randomMax": 1.1,
+    "magnateMultiplier": 3.0,
+    "customerArrivalIntervalSeconds": 15,
+    "afterDeclineDelaySeconds": 12,
+    "offerExpireSeconds": 30,
+    "maxCounterRatio": 1.35,
+    "counterAcceptanceSlope": 2.0,
+    "counterAcceptanceMin": 0.1,
+    "counterAcceptanceMax": 1.0,
+    "magnateMeanActivePlaySeconds": 1800
+  },
+  "customers": {
+    "settingsById": {
+      "curator": {
+        "budgetMin": 850,
+        "budgetMax": 3200,
+        "patience": 2
+      },
+      "streamer": {
+        "budgetMin": 800,
+        "budgetMax": 3000,
+        "patience": 3
+      },
+      "artisan": {
+        "budgetMin": 850,
+        "budgetMax": 3200,
+        "patience": 2
+      },
+      "architect": {
+        "budgetMin": 900,
+        "budgetMax": 3500,
+        "patience": 2
+      },
+      "homebody": {
+        "budgetMin": 800,
+        "budgetMax": 2900,
+        "patience": 3
+      },
+      "magnate": {
+        "budgetMin": 35000,
+        "budgetMax": 70000,
+        "patience": 1
+      }
+    }
+  },
+  "upgrades": {
+    "luck": {
+      "maxLevel": 15,
+      "baseCost": 650,
+      "costMultiplier": 1.55
+    },
+    "rollSpeed": {
+      "maxLevel": 11,
+      "baseCost": 450,
+      "costMultiplier": 1.45
+    },
+    "autoRoll": {
+      "unlockCost": 2600,
+      "maxLevel": 1
+    },
+    "placementSlots": {
+      "maxLevel": 8,
+      "slotsPerLevel": 2,
+      "baseCost": 720,
+      "costMultiplier": 1.6
+    }
+  },
+  "remoteLimits": {
+    "rollPerSecond": 2,
+    "placePerSecond": 8,
+    "removePerSecond": 6,
+    "listPerSecond": 1,
+    "negotiationPerSecond": 2,
+    "upgradePerSecond": 2,
+    "autoRollTogglePerSecond": 1,
+    "maxStringLength": 80,
+    "maxRequestIdLength": 48,
+    "burstMultiplier": 1.0
+  },
+  "visual": {
+    "colorsByStyle": {
+      "Modern": [
+        "#263746",
+        "#D8D8D1",
+        "#A7B9C1",
+        "#C9A079"
+      ],
+      "Gamer": [
+        "#141729",
+        "#3F488B",
+        "#00C9E8",
+        "#BD6BF7"
+      ],
+      "Rustic": [
+        "#6E4931",
+        "#B0845C",
+        "#DEC8A7",
+        "#697C5E"
+      ],
+      "Minimalist": [
+        "#ECE9E1",
+        "#B9B6AC",
+        "#676D68",
+        "#C6B594"
+      ],
+      "Luxury": [
+        "#1C2630",
+        "#E7DDCA",
+        "#C7A66B",
+        "#596170"
+      ],
+      "Cozy": [
+        "#BA7354",
+        "#F1D5BA",
+        "#F5EEE4",
+        "#829A7D"
+      ]
+    },
+    "epicNeonMaxAccentParts": 2,
+    "legendaryParticlesPerSecondMax": 5,
+    "legendaryPointLightRangeStudsMax": 8,
+    "legendaryPointLightBrightnessMax": 0.6,
+    "legendaryIdleAmplitudeStudsMax": 0.15,
+    "legendaryIdleHzMax": 0.3,
+    "showroomSpacingStuds": 11
+  },
+  "data": {
+    "storeName": "FlipMyApartment_Player_v1",
+    "profileSchemaVersion": 1,
+    "developerTestStoreName": "FlipMyApartment_Dev_v1",
+    "retryMaxAttempts": 5,
+    "retryInitialSeconds": 1,
+    "retryMaxSeconds": 16
+  },
+  "debug": {
+    "showroomEnabled": false,
+    "serverDebugLog": false,
+    "mockDataStoreInStudio": true
+  }
+}

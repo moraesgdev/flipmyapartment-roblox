@@ -1,0 +1,48 @@
+PASS 01 | Seed and profile schema v1
+PASS 02 | Exactly 30 catalog entries
+PASS 03 | Furniture IDs unique
+PASS 04 | Every style-category combination exists exactly once
+PASS 05 | All five rarities exist and are covered
+PASS 06 | Dedicated visual builder IDs and nontrivial briefs
+PASS 07 | GameConfig price keys exactly equal catalog IDs
+PASS 08 | Furniture base values are positive integers
+PASS 09 | Exactly six unique buyer profiles
+PASS 10 | Every style has exactly one preferred buyer
+PASS 11 | Exactly one rare buyer: the Magnate
+PASS 12 | Every buyer resolves its numeric settings in GameConfig
+PASS 13 | All buyers have authored dialogue
+PASS 14 | Buyer budgets and patience valid
+PASS 15 | Baseline rarity weights exactly 60/25/10/4/1
+PASS 16 | RNG unit interval has configurable nonzero epsilon
+PASS 17 | Rarity ranks and Luck exponent valid
+PASS 18 | Pity guarantees Epic+ at roll 50
+PASS 19 | Level-zero probabilities exactly match base weights
+PASS 20 | Every Luck level normalized to 100%
+PASS 21 | Luck improves Epic+ chance monotonically
+PASS 22 | All six styles have four valid color hex codes
+PASS 23 | All rarity part budgets match 40..80
+PASS 24 | Dimensions and categories are valid meters
+PASS 25 | Physical conversion and grid resolution valid
+PASS 26 | Apartment tiers and grid alignment valid
+PASS 27 | Occupancy curve breakpoints strictly increasing
+PASS 28 | Occupancy formula continuous at all knots
+PASS 29 | Offer golden case and random/Magnate limits preserved
+PASS 30 | 30-min mean Magnate and bounded counteroffers
+PASS 31 | Onboarding can afford a roll
+PASS 32 | Exactly four upgrade types
+PASS 33 | Placement slot progression stays within cap
+PASS 34 | Roll speed can reach its defined minimum
+PASS 35 | Remote token bucket burst multiplier valid
+PASS 36 | Production and dev store names isolated; Studio mock default
+PASS 37 | Rojo source mapping matches architecture
+PASS 38 | Rojo mapped source directories exist
+PASS 39 | All primary instruction and architecture documents present
+
+--- DESIGN VALIDATION RESULT ---
+PASS: 39 specification checks
+Catalog: Counter({'Common': 10, 'Uncommon': 6, 'Rare': 6, 'Epic': 5, 'Legendary': 3})
+Luck probabilities (base / level5 / level15):
+ L00: Common=60.00%, Uncommon=25.00%, Rare=10.00%, Epic=4.00%, Legendary=1.00%
+ L05: Common=52.08%, Uncommon=26.57%, Rare=13.02%, Epic=6.38%, Legendary=1.95%
+ L15: Common=40.93%, Uncommon=26.97%, Rare=17.05%, Epic=10.79%, Legendary=4.26%
+EVIDENCE LIMIT: validates seed JSON, reference equations and paths only; no Luau/Roblox Studio runtime tested.
