@@ -72,6 +72,47 @@ flip-my-apartment-engineering/
 | 3D visual | Low-poly premium toy; unique silhouettes; 40–80 parts per item by rarity |
 | Architecture | Rojo; strict typed Luau; server authoritative; ProfileStore for durable data |
 
+## Development setup (F1, verified on Windows 11)
+
+Tools are pinned in `rokit.toml` (Rojo 7.7.1, StyLua 2.6.0, Selene 0.32.0, luau-lsp 1.70.1, Lune 0.11.1).
+
+1. Install [Rokit](https://github.com/rojo-rbx/rokit) 1.2.0 and run `rokit install` in the repository root.
+2. Run the checks below from the repository root:
+
+```bash
+lune run tests/run.luau
+```
+
+```bash
+mkdir -p build && rojo build default.project.json -o build/FlipMyApartment.rbxlx
+```
+
+```bash
+stylua --check src tests
+```
+
+```bash
+selene src
+```
+
+3. Type-check in strict mode. The Roblox definitions file is downloaded into the git-ignored `.tooling/` folder:
+
+```bash
+rojo sourcemap default.project.json -o sourcemap.json
+```
+
+```bash
+mkdir -p .tooling && curl -sL -o .tooling/globalTypes.d.luau https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.70.1/scripts/globalTypes.d.luau
+```
+
+```bash
+luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@roblox=.tooling/globalTypes.d.luau src
+```
+
+> luau-lsp 1.70.1 fails silently ("path does not exist") when the working directory path contains non-ASCII characters (e.g. `Organização`). Run it from an ASCII path, such as a directory junction, until this is fixed upstream. See ADR-0004.
+
+4. **Studio (NOT RUN by the agent):** open `build/FlipMyApartment.rbxlx` (or `rojo serve` + plugin), press Play and expect `[Boot] Data valid: config v1, 30 furniture, 6 customers` in the server output and `[Client] Shared contracts loaded: 30 furniture, 6 customers` in the client output.
+
 ## Specification checks
 
 ```bash
