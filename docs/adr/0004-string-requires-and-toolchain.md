@@ -1,6 +1,6 @@
 # ADR-0004 — String requires in shared modules and pinned Rokit toolchain
 
-- **Status:** Accepted (pending Studio runtime confirmation)
+- **Status:** Accepted
 - **Date:** 2026-10-26
 - **Affected phases:** F1 onward
 
@@ -24,7 +24,7 @@ Shared modules (`src/shared`) must run in three places: Roblox (server and clien
 ## Consequences
 
 - Pure modules can be tested with Lune (`lune run tests/run.luau`) and type-checked by luau-lsp, which resolves them through `sourcemap.json`.
-- **Risk:** this has not been run in Studio. If the targeted Studio build does not resolve relative string requires for Rojo-synced ModuleScripts, boot fails loudly at the first `require`. It cannot fail silently.
+- Confirmed in Studio on 2026-10-26: relative string requires resolve for Rojo-synced ModuleScripts on server and client.
 - `luau-lsp` 1.70.1 on Windows fails on non-ASCII working-directory paths. Run it from an ASCII path, such as a directory junction (see README).
 
 ## Rollback / reversibility
@@ -35,4 +35,4 @@ Replace the `require("./X")` calls in `src/shared` with `require(script.Parent.X
 
 - Lune: 25/25 tests pass (F1 report).
 - luau-lsp strict analysis: 0 diagnostics. A deliberately broken probe file produced the expected type errors, so the checker resolves string requires.
-- Studio: **NOT RUN**. The owner must open the built place, press Play and confirm the `[Boot] Data valid` and `[Client] Shared contracts loaded` log lines.
+- Studio: **PASS** (owner, 2026-10-26): server and client boot logs printed with 0 errors, so relative string requires resolve for Rojo-synced ModuleScripts.

@@ -1,6 +1,6 @@
 # Phase Report — F1 / Flip My Apartment
 
-> **Status:** PASS (source/build/automated) · Studio runtime **NOT RUN** · **Date:** 2026-10-26 · **Owner/agent:** Matheus / Claude · **Branch/commit:** `feat/f1-foundation` @ `dc8cdb3` (+ this report)
+> **Status:** PASS (source/build/automated + Studio boot by owner) · **Date:** 2026-10-26 · **Owner/agent:** Matheus / Claude · **Branch/commit:** `feat/f1-foundation` @ `dc8cdb3` (+ this report)
 
 ## Five-line pre-implementation plan
 
@@ -41,8 +41,8 @@
 
 ## Verified: Roblox Studio runtime
 
-- **NOT RUN.** The agent has no access to Roblox Studio.
-- Steps for the owner: open `build/FlipMyApartment.rbxlx` → Play. Expected output: `[Boot] Data valid: config v1, 30 furniture, 6 customers` (server) and `[Client] Shared contracts loaded: 30 furniture, 6 customers` (client). Any `require` error points to the ADR-0004 risk.
+- **PASS (run by owner, 2026-10-26 18:26).** Roblox Studio, local Play, 1 client, desktop. The agent has no Studio access; evidence is owner screenshots of the Developer Console (F9).
+- Steps: open `build/FlipMyApartment.rbxlx` (built at `248b552`) → Play → F9 → Log. Server: `[Boot] Data valid: config v1, 30 furniture, 6 customers`. Client: `[Client] Shared contracts loaded: 30 furniture, 6 customers`. Error and warning counters: 0. The player spawns on the dev baseplate (an earlier build without ground caused an endless respawn loop; fixed in `248b552`).
 
 ## Adversarial / security review
 
@@ -67,14 +67,13 @@
 | F1-07 Config-only tuning | catalog/customers carry no numbers; parity with seed | PASS | seed parity + resolve tests |
 | F1-08 Luau type/lint | no errors | PASS | luau-lsp + selene |
 | F1-09 No later-phase gameplay | no roll/placement/offer code | PASS | file inventory |
-| F1-10 Studio boot | log lines on Play | NOT RUN | owner step above |
+| F1-10 Studio boot | log lines on Play | PASS | owner F9 console screenshots, 0 errors |
 | F1-11 Spec validator (Python) | 37 checks | NOT RUN | Python missing; ported to Lune |
 
 ## Known issues
 
 | Severity | Evidence | Impact | Fix/workaround |
 |---|---|---|---|
-| P1 | String requires not run in Studio (ADR-0004) | If unsupported, boot fails loudly | Owner Play test; rollback path in ADR |
 | P2 | luau-lsp fails on non-ASCII paths | Type check needs an ASCII path | Directory junction; documented in README |
 | P2 | `placement.maxOccupancyRatio` duplicates `occupancy.maxRatio` in the seed | Drift risk | Validator enforces equality; consolidate in a later config revision |
 | P2 | docs/01 writes `FurnitureBaseValues`; seed writes `furnitureBaseValues` | Naming inconsistency | Seed casing adopted (ADR-0004) |
