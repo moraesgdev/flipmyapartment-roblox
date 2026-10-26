@@ -79,45 +79,108 @@ return function(test: Test, expect: Expect)
 		end
 	end)
 
-	test("effects on: only Legendary items get one light + one emitter within caps", function()
+	test("effects on: each rarity gets exactly its configured sparkles and light", function()
 		local visual = GameConfig.visual
+		-- Roblox stores these as float32; allow representation error only.
+		local epsilon = 1e-6
 		for _, definition in FurnitureCatalog.list do
+			local effect = visual.rarityEffects[definition.rarity]
 			local model = FurnitureFactory.build(definition.id, { effectsEnabled = true })
 			local lights, emitters = countClass(model, "PointLight"), countClass(model, "ParticleEmitter")
-			if definition.rarity == "Legendary" then
-				expect(lights == 1 and emitters == 1, `{definition.id} lights={lights} emitters={emitters}`)
-				for _, descendant in model:GetDescendants() do
-					if descendant.ClassName == "PointLight" then
-						-- Roblox stores these as float32; allow representation error only.
-						expect(descendant.Range <= visual.legendaryPointLightRangeStudsMax + 1e-6, "light range cap")
-						expect(
-							descendant.Brightness <= visual.legendaryPointLightBrightnessMax + 1e-6,
-							"light brightness cap"
-						)
-					elseif descendant.ClassName == "ParticleEmitter" then
-						expect(descendant.Rate <= visual.legendaryParticlesPerSecondMax, "particle rate cap")
-					end
+			local expectedEmitters = if effect.particlesPerSecond > 0 then 1 else 0
+			local expectedLights = if effect.lightRangeStuds > 0 then 1 else 0
+			expect(
+				emitters == expectedEmitters and lights == expectedLights,
+				`{definition.id} ({definition.rarity}) lights={lights} emitters={emitters}`
+			)
+			local rarityColor = roblox.Color3.fromHex(visual.rarityColors[definition.rarity])
+			for _, descendant in model:GetDescendants() do
+				if descendant.ClassName == "PointLight" then
+					expect(math.abs(descendant.Range - effect.lightRangeStuds) < epsilon, "light range")
+					expect(math.abs(descendant.Brightness - effect.lightBrightness) < epsilon, "light brightness")
+					expect(descendant.Color == rarityColor, `{definition.id} light must use the rarity color`)
+				elseif descendant.ClassName == "ParticleEmitter" then
+					expect(math.abs(descendant.Rate - effect.particlesPerSecond) < epsilon, "particle rate")
 				end
-			else
-				expect(lights == 0 and emitters == 0, `{definition.id} must have no effects`)
 			end
 		end
 	end)
 
-	test("Neon is rejected on non-Epic items and capped on Epic", function()
-		local common = FurnitureCatalog.get("modern_sofa")
-		local kit = Primitives.newKit(common)
-		local ok =
-			pcall(kit.neon, "Bad", roblox.Vector3.new(1, 1, 1), roblox.Vector3.new(0, 1, 0), kit.colors.highlight)
-		expect(not ok, "Common item accepted a Neon part")
+	test("rarity effects strictly escalate: Common/Uncommon none, Rare sparkles, Epic+ light", function()
+		local effects = GameConfig.visual.rarityEffects
+		expect(effects.Common.particlesPerSecond == 0 and effects.Uncommon.particlesPerSecond == 0, "low tiers quiet")
+		expect(effects.Rare.particlesPerSecond > 0 and effects.Rare.lightRangeStuds == 0, "Rare: sparkles only")
+		expect(effects.Epic.lightRangeStuds > 0, "Epic: light")
+		expect(
+			effects.Legendary.particlesPerSecond > effects.Epic.particlesPerSecond
+				and effects.Legendary.lightRangeStuds > effects.Epic.lightRangeStuds,
+			"Legendary strongest"
+		)
+	end)
+
+	test("Neon caps: rarity cap plus Gamer RGB bonus, enforced at build time", function()
+		local v3 = roblox.Vector3.new
+		local common = Primitives.newKit(FurnitureCatalog.get("modern_sofa"))
+		local ok = pcall(common.neon, "Bad", v3(1, 1, 1), v3(0, 1, 0), common.colors.highlight)
+		expect(not ok, "non-Gamer Common item accepted a Neon part")
+
+		local gamerCommon = Primitives.newKit(FurnitureCatalog.get("gamer_sofa"))
+		local bonus = GameConfig.visual.gamerStyleNeonBonusParts
+		for index = 1, bonus do
+			gamerCommon.rgb("Rgb", v3(1, 1, 1), v3(0, 1, 0), index / bonus)
+		end
+		local okExtraRgb = pcall(gamerCommon.rgb, "Extra", v3(1, 1, 1), v3(0, 1, 0), 0)
+		expect(not okExtraRgb, "Gamer Common exceeded its RGB allowance")
 
 		local epic = Primitives.newKit(FurnitureCatalog.get("modern_decor"))
-		for _ = 1, GameConfig.visual.epicNeonMaxAccentParts do
-			epic.neon("Ok", roblox.Vector3.new(1, 1, 1), roblox.Vector3.new(0, 1, 0), epic.colors.highlight)
+		for _ = 1, GameConfig.visual.neonMaxPartsByRarity.Epic do
+			epic.neon("Ok", v3(1, 1, 1), v3(0, 1, 0), epic.colors.highlight)
 		end
-		local okExtra =
-			pcall(epic.neon, "Extra", roblox.Vector3.new(1, 1, 1), roblox.Vector3.new(0, 1, 0), epic.colors.highlight)
+		local okExtra = pcall(epic.neon, "Extra", v3(1, 1, 1), v3(0, 1, 0), epic.colors.highlight)
 		expect(not okExtra, "Epic item exceeded the Neon cap")
+	end)
+
+	test("every Gamer item has animated RGB accents; no other style does", function()
+		for _, definition in FurnitureCatalog.list do
+			local report = ModelInspector.inspect(FurnitureFactory.build(definition.id), definition)
+			if definition.style == "Gamer" then
+				expect(report.rgbCount > 0, `{definition.id} has no RGB parts`)
+			else
+				expect(report.rgbCount == 0, `{definition.id} should not cycle RGB`)
+			end
+		end
+	end)
+
+	test("metal and glass parts get configured reflectance", function()
+		local visual = GameConfig.visual
+		local model = FurnitureFactory.build("luxury_lamp")
+		local metals, glasses = 0, 0
+		for _, descendant in model:GetDescendants() do
+			if descendant:IsA("BasePart") and descendant.Name ~= "Root" then
+				if descendant.Material == roblox.Enum.Material.Metal then
+					metals += 1
+					expect(math.abs(descendant.Reflectance - visual.metalReflectance) < 1e-6, "metal reflectance")
+				elseif descendant.Material == roblox.Enum.Material.Glass then
+					glasses += 1
+					expect(math.abs(descendant.Reflectance - visual.glassReflectance) < 1e-6, "glass reflectance")
+				end
+			end
+		end
+		expect(metals > 0 and glasses > 0, "luxury_lamp should mix metal and glass")
+	end)
+
+	test("lighting setup applies config and is idempotent", function()
+		local LightingSetup = Loader.load("src/shared/Visual/LightingSetup")
+		local lighting = roblox.Instance.new("Lighting")
+		LightingSetup.apply(lighting)
+		LightingSetup.apply(lighting)
+		local settings = GameConfig.visual.lighting
+		expect(math.abs(lighting.Brightness - settings.brightness) < 1e-6, "brightness")
+		for _, className in { "BloomEffect", "ColorCorrectionEffect", "Atmosphere" } do
+			expect(countClass(lighting, className) == 1, `{className} must exist exactly once`)
+		end
+		local bloom = lighting:FindFirstChildOfClass("BloomEffect")
+		expect(math.abs(bloom.Threshold - settings.bloomThreshold) < 1e-6, "bloom threshold")
 	end)
 
 	test("inspector flags tampered models (budget, pivot, sunk geometry, NaN)", function()

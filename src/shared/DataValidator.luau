@@ -30,6 +30,10 @@ local function isFiniteNumber(value: unknown): boolean
 	return type(value) == "number" and value == value and value ~= math.huge and value ~= -math.huge
 end
 
+local function isNonNegative(value: unknown): boolean
+	return isFiniteNumber(value) and (value :: number) >= 0
+end
+
 local function isPositive(value: unknown): boolean
 	return isFiniteNumber(value) and (value :: number) > 0
 end
@@ -238,21 +242,94 @@ function DataValidator.validateConfig(config: GameConfig): { string }
 		#origin == 3 and isFiniteNumber(origin[1]) and isFiniteNumber(origin[2]) and isFiniteNumber(origin[3]),
 		"visual.showroomOriginStuds must be three finite numbers"
 	)
+	local function isHex(value: unknown): boolean
+		return type(value) == "string" and string.match(value, "^#%x%x%x%x%x%x$") ~= nil
+	end
+	local function isRatio(value: unknown): boolean
+		return isFiniteNumber(value) and (value :: number) >= 0 and (value :: number) <= 1
+	end
+	check(isHex(visual.showroomFloorColor), "visual.showroomFloorColor must be #RRGGBB")
+	check(isHex(visual.showroomPodiumColor), "visual.showroomPodiumColor must be #RRGGBB")
+	check(isPositive(visual.showroomPodiumHeightStuds), "visual.showroomPodiumHeightStuds must be positive")
+	check(isNonNegative(visual.showroomPodiumMarginStuds), "visual.showroomPodiumMarginStuds must be >= 0")
+	local labelSize = visual.showroomLabelSizeStuds
 	check(
-		string.match(visual.showroomFloorColor, "^#%x%x%x%x%x%x$") ~= nil,
-		"visual.showroomFloorColor must be #RRGGBB"
+		#labelSize == 2
+			and isPositive(labelSize[1])
+			and isPositive(labelSize[2])
+			and labelSize[1] < visual.showroomSpacingStuds,
+		"visual.showroomLabelSizeStuds must be two positive numbers narrower than the spacing"
 	)
+
+	-- Rarity language: every tier has a color, a Neon cap and an effect row;
+	-- caps and effect strength never decrease as rarity rises.
+	local previousNeon, previousParticles, previousRange = 0, 0, 0
 	for _, name in RARITIES do
-		local hex = visual.rarityLabelColors[name :: any]
+		local key = name :: any
+		check(isHex(visual.rarityColors[key]), `visual.rarityColors.{name} must be #RRGGBB`)
+		local neon = visual.neonMaxPartsByRarity[key]
 		check(
-			hex ~= nil and string.match(hex, "^#%x%x%x%x%x%x$") ~= nil,
-			`visual.rarityLabelColors.{name} must be #RRGGBB`
+			isNonNegativeInteger(neon) and neon >= previousNeon,
+			`visual.neonMaxPartsByRarity.{name} must be an integer >= the lower tier`
 		)
+		previousNeon = if isFiniteNumber(neon) then neon else previousNeon
+		local effect = visual.rarityEffects[key]
+		if effect == nil then
+			table.insert(errors, `visual.rarityEffects.{name} missing`)
+		else
+			check(
+				isNonNegative(effect.particlesPerSecond) and effect.particlesPerSecond >= previousParticles,
+				`visual.rarityEffects.{name}.particlesPerSecond must be >= the lower tier`
+			)
+			check(
+				isNonNegative(effect.lightRangeStuds) and effect.lightRangeStuds >= previousRange,
+				`visual.rarityEffects.{name}.lightRangeStuds must be >= the lower tier`
+			)
+			check(isNonNegative(effect.lightBrightness), `visual.rarityEffects.{name}.lightBrightness must be >= 0`)
+			previousParticles = if isFiniteNumber(effect.particlesPerSecond)
+				then effect.particlesPerSecond
+				else previousParticles
+			previousRange = if isFiniteNumber(effect.lightRangeStuds) then effect.lightRangeStuds else previousRange
+		end
 	end
 	check(
-		isNonNegativeInteger(visual.epicNeonMaxAccentParts),
-		"visual.epicNeonMaxAccentParts must be a non-negative integer"
+		isNonNegativeInteger(visual.gamerStyleNeonBonusParts),
+		"visual.gamerStyleNeonBonusParts must be a non-negative integer"
 	)
+	check(isPositive(visual.legendaryIdleHzMax), "visual.legendaryIdleHzMax must be positive")
+	check(isNonNegative(visual.legendaryIdleAmplitudeStudsMax), "visual.legendaryIdleAmplitudeStudsMax must be >= 0")
+	check(isPositive(visual.rgbCycleHz), "visual.rgbCycleHz must be positive")
+	check(isPositive(visual.rgbUpdateHz), "visual.rgbUpdateHz must be positive")
+	check(isRatio(visual.rgbSaturation) and isRatio(visual.rgbValue), "visual.rgbSaturation/rgbValue must be in [0, 1]")
+	check(
+		isRatio(visual.metalReflectance) and isRatio(visual.glassReflectance),
+		"visual.metalReflectance/glassReflectance must be in [0, 1]"
+	)
+
+	local lighting = visual.lighting
+	check(isHex(lighting.ambient) and isHex(lighting.outdoorAmbient), "visual.lighting ambient colors must be #RRGGBB")
+	check(
+		isFiniteNumber(lighting.clockTime) and lighting.clockTime >= 0 and lighting.clockTime < 24,
+		"visual.lighting.clockTime must be in [0, 24)"
+	)
+	for _, key in
+		{
+			"brightness",
+			"environmentDiffuseScale",
+			"environmentSpecularScale",
+			"bloomIntensity",
+			"bloomSize",
+			"bloomThreshold",
+			"atmosphereDensity",
+			"atmosphereHaze",
+		}
+	do
+		check(isNonNegative((lighting :: any)[key]), `visual.lighting.{key} must be a finite number >= 0`)
+	end
+	for _, key in { "colorCorrectionContrast", "colorCorrectionSaturation", "colorCorrectionBrightness" } do
+		local value = (lighting :: any)[key]
+		check(isFiniteNumber(value) and math.abs(value) <= 1, `visual.lighting.{key} must be in [-1, 1]`)
+	end
 
 	-- data / debug
 	check(

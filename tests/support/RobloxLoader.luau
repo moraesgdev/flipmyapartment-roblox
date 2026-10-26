@@ -14,10 +14,12 @@ local ROBLOX_GLOBALS = {
 	"CFrame",
 	"Color3",
 	"Enum",
+	"UDim",
 	"UDim2",
 	"NumberRange",
 	"NumberSequence",
 	"ColorSequence",
+	"NumberSequenceKeypoint",
 }
 
 local cache: { [string]: any } = {}

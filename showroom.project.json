@@ -2,6 +2,12 @@
   "name": "FlipMyApartmentShowroom",
   "tree": {
     "$className": "DataModel",
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Technology": "Future"
+      }
+    },
     "Workspace": {
       "$className": "Workspace",
       "$attributes": {

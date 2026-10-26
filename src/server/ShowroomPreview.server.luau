@@ -31,20 +31,24 @@ local elapsedMs = (os.clock() - startedAt) * 1000
 local idleCount = 0
 local failures = 0
 local totalParts = 0
+local rgbParts = 0
 for _, model in result.showroom:GetChildren() do
 	if model:IsA("Model") then
 		idleCount += RarityVfx.startIdle(model)
 	end
 end
+RarityVfx.startRgbCycle(result.showroom)
+
 for _, report in result.reports do
 	totalParts += report.partCount
+	rgbParts += report.rgbCount
 	if #report.errors > 0 then
 		failures += 1
 	end
 end
 
 print(
-	`[Showroom] Built {#result.reports} items in {string.format("%.1f", elapsedMs)} ms, {totalParts} furniture parts, {idleCount} idle animations, {failures} QA failures`
+	`[Showroom] Built {#result.reports} items in {string.format("%.1f", elapsedMs)} ms, {totalParts} furniture parts, {rgbParts} RGB parts, {idleCount} idle animations, {failures} QA failures`
 )
 print("[Showroom] Inspection:\n" .. ModelInspector.formatReport(result.reports))
 if failures > 0 then

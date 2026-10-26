@@ -1,5 +1,5 @@
 --!strict
--- Luxury: rich trim and tufting, contrasting premium materials, restrained gold.
+-- Luxury: rich trim and tufting, reflective gold, crystal and warm glow.
 -- Palette: body = deep navy, secondary = cream, highlight = gold, contrast = slate.
 
 local Primitives = require("../Primitives")
@@ -31,6 +31,7 @@ function Builders.luxury_sofa(kit: Kit)
 	local backH = 1.15
 	kit.box("Back", v3(W - 0.5, backH, 0.5), v3(0, seatY + backH / 2, -D / 2 + 0.25), c.body, M.Fabric)
 	kit.cyl("BackRoll", W - 0.5, 0.55, v3(0, seatY + backH, -D / 2 + 0.28), "X", c.body, M.Fabric)
+	kit.neon("BackPiping", v3(W - 0.7, 0.03, 0.02), v3(0, seatY + backH - 0.24, -D / 2 + 0.565), c.highlight)
 	for row = 1, 2 do
 		for column = 1, 6 do
 			local x = -W / 2 + 0.25 + (W - 0.5) / 6 * (column - 0.5)
@@ -41,6 +42,7 @@ function Builders.luxury_sofa(kit: Kit)
 		local x = side * (W / 2 - 0.4)
 		kit.box("Arm", v3(0.65, 0.95, D), v3(x, seatY + 0.475 - 0.2, 0), c.body, M.Fabric)
 		kit.cyl("ArmRoll", D, 0.8, v3(side * (W / 2 - 0.4), seatY + 0.85 - 0.2, 0), "Z", c.body, M.Fabric)
+		kit.cyl("ArmMedallion", 0.04, 0.5, v3(x, seatY + 0.65, D / 2 + 0.02), "Z", c.highlight, M.Metal)
 	end
 	local seatW = (W - 2.1) / 3
 	for index = 1, 3 do
@@ -89,8 +91,15 @@ function Builders.luxury_bed(kit: Kit)
 			CFrame.Angles(0, 0, rad(-10))
 		)
 	end
+	for _, z in { -D / 2 + 0.15, D / 2 - 0.15 } do
+		kit.cyl("FootPost", 1.9, 0.18, v3(W / 2 - 0.15, 0.95, z), "Y", c.highlight, M.Metal)
+		local crystal = kit.ball("PostCrystal", 0.28, v3(W / 2 - 0.15, 2.02, z), c.secondary, M.Glass)
+		crystal.Transparency = 0.2
+		kit.neon("GoldGlow", v3(W - 0.5, 0.05, 0.04), v3(0.175, 0.03, z + (if z > 0 then 0.17 else -0.17)), c.highlight)
+	end
+	kit.neon("GoldGlowFoot", v3(0.04, 0.05, D - 0.3), v3(W / 2 + 0.02, 0.03, 0), c.highlight)
 	local orb = kit.ball("CrownOrb", 0.22, v3(-W / 2 + 0.175, headTop + 0.3, 0), c.highlight, M.Metal)
-	kit.legendaryEffects(orb, orb)
+	kit.idle(orb)
 end
 
 -- Marble Gala Table: pale stone top on a metallic base (Rare).
@@ -114,6 +123,9 @@ function Builders.luxury_table(kit: Kit)
 		kit.cyl("ColumnHigh", columnH * 0.3, 0.5, v3(x, 0.14 + columnH * 0.85, 0), "Y", c.highlight, M.Metal)
 	end
 	kit.cyl("Crossbar", W - 1.8, 0.14, v3(0, 0.14 + columnH * 0.5, 0), "X", c.contrast, M.Metal)
+	kit.cyl("CenterBase", 0.04, 0.3, v3(0, H + 0.02, 0), "Y", c.highlight, M.Metal)
+	local centerpiece = kit.ball("Centerpiece", 0.16, v3(0, H + 0.12, 0), c.secondary, M.Glass)
+	centerpiece.Transparency = 0.15
 end
 
 -- Crystal Lamp: faceted crystal lampshade (Epic).
@@ -148,6 +160,9 @@ function Builders.luxury_lamp(kit: Kit)
 		cap.Transparency = 0.3
 	end
 	kit.neon("Bulb", v3(0.38, 0.38, 0.38), v3(0, shadeY, 0), c.secondary, Enum.PartType.Ball)
+	for _, sign in { -1, 1 } do
+		kit.cyl("GoldRim", 0.05, 1.22, v3(0, shadeY + sign * (shadeH / 2 - 0.03), 0), "Y", c.highlight, M.Metal)
+	end
 	for index = 0, 5 do
 		local angle = rad(60 * index)
 		local drop = kit.ball(
@@ -188,7 +203,12 @@ function Builders.luxury_decor(kit: Kit)
 	end
 	local gem = kit.neon("Centerpiece", v3(0.36, 0.36, 0.36), v3(0, ringY + 0.7, 0), c.highlight)
 	gem.CFrame = CFrame.new(0, ringY + 0.72, 0) * CFrame.Angles(rad(45), 0, rad(35))
-	kit.legendaryEffects(gem, gem)
+	kit.neon("CrownGlow", v3(0.04, 0.9, 0.9), v3(0, ringY + 0.02, 0), c.highlight, Enum.PartType.Cylinder).CFrame = CFrame.new(
+		0,
+		ringY + 0.02,
+		0
+	) * CFrame.Angles(0, 0, rad(90))
+	kit.idle(gem)
 end
 
 return Builders

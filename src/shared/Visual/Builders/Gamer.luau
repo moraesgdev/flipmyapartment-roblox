@@ -1,7 +1,8 @@
 --!strict
--- Gamer: crisp angles, segmented "pixel" forms, electric accents kept sparse
--- (true Neon only on Epic+). Palette: body = near-black, secondary = indigo,
--- highlight = cyan, contrast = violet.
+-- Gamer: crisp angles, segmented "pixel" forms and animated RGB accents
+-- (kit.rgb; capped per item by rarity + the Gamer style bonus in GameConfig).
+-- Palette: body = near-black, secondary = indigo, highlight = cyan,
+-- contrast = violet.
 
 local Primitives = require("../Primitives")
 
@@ -10,10 +11,11 @@ type Kit = Primitives.Kit
 local v3 = Vector3.new
 local rad = math.rad
 local M = Enum.Material
+local VERTICAL = CFrame.Angles(0, 0, math.rad(90))
 
 local Builders = {}
 
--- Pixel Sofa: pixel-like segmented armrests, distinct seams.
+-- Pixel Sofa: pixel-like segmented armrests, RGB seams and underglow.
 function Builders.gamer_sofa(kit: Kit)
 	local W, D = kit.W, kit.D
 	local c = kit.colors
@@ -25,19 +27,20 @@ function Builders.gamer_sofa(kit: Kit)
 	end
 	local baseTop = footH + 0.6
 	kit.box("Base", v3(W - 1.2, 0.6, D), v3(0, footH + 0.3, 0), c.body, M.Fabric)
-	for _, side in { -1, 1 } do
+	kit.rgb("Underglow", v3(W - 1.25, 0.08, 0.05), v3(0, footH + 0.08, D / 2 + 0.025), 0.0)
+	for index, side in { -1, 1 } do
 		local x = side * (W / 2 - 0.3)
 		kit.box("ArmBlock", v3(0.6, 1.0, D), v3(x, footH + 0.5, 0), c.secondary, M.Fabric)
 		kit.box("ArmStep", v3(0.6, 0.4, D - 0.6), v3(x, footH + 1.2, -0.3), c.secondary, M.Fabric)
 		kit.box("ArmPixel", v3(0.6, 0.3, 0.6), v3(x, footH + 1.15, D / 2 - 0.3), c.highlight, M.SmoothPlastic)
-		kit.box("ArmSeam", v3(0.62, 0.05, D + 0.02), v3(x, footH + 1.0, 0), c.highlight, M.SmoothPlastic)
+		kit.rgb("ArmSeam", v3(0.62, 0.05, D + 0.02), v3(x, footH + 1.0, 0), index * 0.33)
 	end
 	local seatW = (W - 1.2) / 2
 	for index = 1, 2 do
 		local x = -W / 2 + 0.6 + seatW * (index - 0.5)
 		kit.box("Seat", v3(seatW - 0.06, 0.38, D - 0.55), v3(x, baseTop + 0.19, 0.27), c.body, M.Fabric)
 	end
-	kit.box("SeatSeam", v3(0.06, 0.4, D - 0.55), v3(0, baseTop + 0.19, 0.27), c.highlight, M.SmoothPlastic)
+	kit.box("SeatSeam", v3(0.06, 0.4, D - 0.55), v3(0, baseTop + 0.19, 0.27), c.contrast, M.SmoothPlastic)
 	local backW = (W - 1.2) / 3
 	local backHeights = { 1.15, 1.45, 1.15 }
 	for index = 1, 3 do
@@ -54,13 +57,13 @@ function Builders.gamer_sofa(kit: Kit)
 	kit.box("BackStripe", v3(W - 1.3, 0.06, 0.04), v3(0, baseTop + 0.9, -D / 2 + 0.52), c.contrast, M.SmoothPlastic)
 end
 
--- Neon Pod Bed: RGB headboard, framed pod silhouette (Rare).
+-- Neon Pod Bed: RGB headboard, floor underglow, framed pod silhouette (Rare).
 function Builders.gamer_bed(kit: Kit)
 	local W, D = kit.W, kit.D
 	local c = kit.colors
 	local railH = 0.6
-	kit.box("Underglow", v3(W - 0.8, 0.12, D - 0.8), v3(0.2, 0.06, 0), c.highlight, M.SmoothPlastic)
-	kit.box("Plinth", v3(W - 0.5, 0.25, D - 0.5), v3(0.2, 0.245, 0), c.body, M.SmoothPlastic)
+	kit.rgb("Underglow", v3(W - 0.42, 0.1, D - 0.42), v3(0.2, 0.05, 0), 0.0)
+	kit.box("Plinth", v3(W - 0.5, 0.25, D - 0.5), v3(0.2, 0.225, 0), c.body, M.SmoothPlastic)
 	for _, z in { -D / 2 + 0.15, D / 2 - 0.15 } do
 		kit.box("SideRail", v3(W - 0.4, railH, 0.3), v3(0.2, 0.12 + railH / 2, z), c.body, M.SmoothPlastic)
 		kit.box(
@@ -90,16 +93,10 @@ function Builders.gamer_bed(kit: Kit)
 			CFrame.Angles(0, rad(-90), 0)
 		)
 	end
-	local stripeColors = { c.highlight, c.contrast, c.secondary }
-	for index, color in stripeColors do
-		kit.box(
-			"RgbStripe",
-			v3(0.05, 0.12, D - 0.5),
-			v3(-W / 2 + 0.425, 1.95 - index * 0.28, 0),
-			color,
-			M.SmoothPlastic
-		)
+	for index = 1, 2 do
+		kit.rgb("RgbStripe", v3(0.05, 0.14, D - 0.5), v3(-W / 2 + 0.425, 1.95 - index * 0.3, 0), index * 0.33)
 	end
+	kit.box("HeadStripe", v3(0.05, 0.12, D - 0.5), v3(-W / 2 + 0.425, 1.95 - 3 * 0.3, 0), c.contrast, M.SmoothPlastic)
 	for _, z in { -D / 4, D / 4 } do
 		kit.box(
 			"Pillow",
@@ -114,13 +111,13 @@ function Builders.gamer_bed(kit: Kit)
 	kit.box("BlanketStripe", v3(0.18, 0.09, D - 0.48), v3(W / 2 - 2.2, 1.165, 0), c.highlight, M.Fabric)
 end
 
--- Arena Desk: console desk with cable channel and support riser.
+-- Arena Desk: console desk with RGB edge, cable channel and support riser.
 function Builders.gamer_table(kit: Kit)
 	local W, D = kit.W, kit.D
 	local c = kit.colors
 	local topY = 1.85
 	kit.box("Top", v3(W, 0.15, D), v3(0, topY, 0), c.body, M.SmoothPlastic)
-	kit.box("EdgeStrip", v3(W, 0.08, 0.05), v3(0, topY, D / 2 + 0.025), c.highlight, M.SmoothPlastic)
+	kit.rgb("EdgeStrip", v3(W, 0.08, 0.05), v3(0, topY, D / 2 + 0.025), 0.0)
 	for _, side in { -1, 1 } do
 		local x = side * (W / 2 - 0.25)
 		kit.box(
@@ -147,19 +144,20 @@ function Builders.gamer_table(kit: Kit)
 		kit.darken(c.body, 0.3),
 		M.SmoothPlastic
 	)
+	kit.rgb("CableGlow", v3(W - 0.95, 0.04, 0.04), v3(0, topY - 0.3, -D / 2 + 0.47), 0.66)
 	local riserTop = topY + 0.075 + 0.3
 	for _, x in { -0.7, 0.7 } do
 		kit.box("RiserPost", v3(0.3, 0.3, 0.4), v3(x, topY + 0.075 + 0.15, -D / 2 + 0.45), c.secondary, M.SmoothPlastic)
 	end
 	kit.box("Riser", v3(W * 0.55, 0.12, 0.65), v3(0, riserTop + 0.06, -D / 2 + 0.45), c.body, M.SmoothPlastic)
-	kit.box("RiserGlow", v3(W * 0.55, 0.04, 0.02), v3(0, riserTop + 0.06, -D / 2 + 0.78), c.contrast, M.SmoothPlastic)
+	kit.rgb("RiserGlow", v3(W * 0.55, 0.05, 0.03), v3(0, riserTop + 0.06, -D / 2 + 0.79), 0.33)
 	kit.box("Console", v3(0.8, 0.14, 0.5), v3(-W / 2 + 1.0, topY + 0.145, 0.45), c.secondary, M.SmoothPlastic)
 	for _, x in { -W / 2 + 0.8, -W / 2 + 1.2 } do
 		kit.cyl("Button", 0.05, 0.12, v3(x, topY + 0.24, 0.45), "Y", c.highlight, M.SmoothPlastic)
 	end
 end
 
--- Pulse Light: hexagonal pulse light column (Epic).
+-- Pulse Light: hexagonal cage around an RGB pulse column (Epic).
 function Builders.gamer_lamp(kit: Kit)
 	local c = kit.colors
 	local function hexPrism(
@@ -182,19 +180,25 @@ function Builders.gamer_lamp(kit: Kit)
 		end
 	end
 	hexPrism("Base", 1.2, 0.25, 0.125, c.body, M.SmoothPlastic)
-	hexPrism("BaseTrim", 1.05, 0.06, 0.28, c.secondary, M.SmoothPlastic)
+	for index = 0, 2 do
+		kit.rgb(
+			"BaseRing",
+			v3(1.05, 0.06, 1.05 * 0.577),
+			v3(0, 0.28, 0),
+			0.25,
+			Enum.PartType.Block,
+			CFrame.Angles(0, rad(60 * index), 0)
+		)
+	end
 	local columnBottom, columnTop = 0.31, 4.5
-	kit.neon(
+	kit.rgb(
 		"Core",
 		v3(columnTop - columnBottom, 0.38, 0.38),
 		v3(0, (columnBottom + columnTop) / 2, 0),
-		c.highlight,
-		Enum.PartType.Cylinder
-	).CFrame = CFrame.new(
-		0,
-		(columnBottom + columnTop) / 2,
-		0
-	) * CFrame.Angles(0, 0, rad(90))
+		0.0,
+		Enum.PartType.Cylinder,
+		VERTICAL
+	)
 	for index = 0, 5 do
 		local angle = rad(60 * index + 30)
 		local position = v3(math.cos(angle) * 0.5, (columnBottom + columnTop) / 2, math.sin(angle) * 0.5)
@@ -204,14 +208,11 @@ function Builders.gamer_lamp(kit: Kit)
 		hexPrism("Band", 1.1, 0.1, y, c.secondary, M.SmoothPlastic)
 	end
 	hexPrism("Cap", 1.2, 0.2, columnTop + 0.1, c.body, M.SmoothPlastic)
-	kit.neon("CapGlow", v3(0.06, 0.6, 0.6), v3(0, columnTop + 0.23, 0), c.contrast, Enum.PartType.Cylinder).CFrame = CFrame.new(
-		0,
-		columnTop + 0.23,
-		0
-	) * CFrame.Angles(0, 0, rad(90))
+	kit.rgb("CapGlow", v3(0.06, 0.6, 0.6), v3(0, columnTop + 0.23, 0), 0.5, Enum.PartType.Cylinder, VERTICAL)
 end
 
--- Holo Totem: multi-level holo totem with a floating element (Legendary).
+-- Holo Totem: multi-level holo totem with RGB pylons and a floating crystal
+-- (Legendary).
 function Builders.gamer_decor(kit: Kit)
 	local c = kit.colors
 	local tiers = {
@@ -224,11 +225,13 @@ function Builders.gamer_decor(kit: Kit)
 		kit.box("Tier", v3(tier.size, 0.22, tier.size), v3(0, y + 0.11, 0), tier.color, M.SmoothPlastic)
 		y += 0.22
 	end
-	kit.neon("TierGlow", v3(1.42, 0.04, 1.42), v3(0, 0.44, 0), c.highlight)
+	kit.rgb("TierGlow", v3(1.42, 0.04, 1.42), v3(0, 0.44, 0), 0.0)
+	local pylonIndex = 0
 	for _, x in { -0.75, 0.75 } do
 		for _, z in { -0.75, 0.75 } do
 			kit.box("Pylon", v3(0.16, 0.5, 0.16), v3(x, 0.22 + 0.25, z), c.contrast, M.SmoothPlastic)
-			kit.ball("PylonTip", 0.12, v3(x, 0.78, z), c.highlight, M.SmoothPlastic)
+			kit.rgb("PylonTip", v3(0.14, 0.14, 0.14), v3(x, 0.79, z), pylonIndex * 0.25, Enum.PartType.Ball)
+			pylonIndex += 1
 		end
 	end
 	for index = 0, 2 do
@@ -241,13 +244,17 @@ function Builders.gamer_decor(kit: Kit)
 			CFrame.Angles(0, rad(60 * index), 0)
 		)
 	end
-	local plates = { { 1.0, 1.1 }, { 1.4, 0.85 }, { 1.75, 0.6 } }
+	local plates = {
+		{ height = 1.0, size = 1.1, color = c.highlight },
+		{ height = 1.4, size = 0.85, color = c.contrast },
+		{ height = 1.75, size = 0.6, color = c.highlight },
+	}
 	for index, plate in plates do
 		local part = kit.box(
 			"HoloPlate",
-			v3(plate[2], 0.05, plate[2]),
-			v3(0, plate[1], 0),
-			if index == 2 then c.contrast else c.highlight,
+			v3(plate.size, 0.05, plate.size),
+			v3(0, plate.height, 0),
+			plate.color,
 			M.Glass,
 			CFrame.Angles(0, rad(45 + index * 15), 0)
 		)
@@ -265,7 +272,7 @@ function Builders.gamer_decor(kit: Kit)
 	)
 	local crystal = kit.neon("Crystal", v3(0.42, 0.42, 0.42), v3(0, orbitY, 0), c.highlight)
 	crystal.CFrame = CFrame.new(0, orbitY, 0) * CFrame.Angles(rad(45), 0, rad(35))
-	kit.legendaryEffects(crystal, crystal)
+	kit.idle(crystal)
 end
 
 return Builders

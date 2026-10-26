@@ -36,4 +36,37 @@ function RarityVfx.startIdle(model: Model): number
 	return started
 end
 
+-- Cycles the hue of every RGB-tagged part under `root` from ONE central loop
+-- at GameConfig.visual.rgbUpdateHz (docs/04 §5: no per-instance Heartbeat).
+-- Stops when `root` is destroyed or the returned function is called.
+function RarityVfx.startRgbCycle(root: Instance): () -> ()
+	local visual = GameConfig.visual
+	local entries: { { part: BasePart, phase: number } } = {}
+	for _, descendant in root:GetDescendants() do
+		if descendant:IsA("BasePart") and descendant:GetAttribute(Primitives.ATTR_RGB) == true then
+			local phase = descendant:GetAttribute(Primitives.ATTR_RGB_PHASE)
+			table.insert(entries, { part = descendant, phase = if type(phase) == "number" then phase else 0 })
+		end
+	end
+	local running = #entries > 0
+	local function stop()
+		running = false
+	end
+	if not running then
+		return stop
+	end
+	root.Destroying:Once(stop)
+	task.spawn(function()
+		local interval = 1 / visual.rgbUpdateHz
+		while running and root.Parent ~= nil do
+			local cycle = os.clock() * visual.rgbCycleHz
+			for _, entry in entries do
+				entry.part.Color = Color3.fromHSV((cycle + entry.phase) % 1, visual.rgbSaturation, visual.rgbValue)
+			end
+			task.wait(interval)
+		end
+	end)
+	return stop
+end
+
 return table.freeze(RarityVfx)

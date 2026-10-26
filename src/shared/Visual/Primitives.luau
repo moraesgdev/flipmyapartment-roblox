@@ -20,7 +20,7 @@ export type Colors = {
 }
 
 export type BuildOptions = {
-	-- Attach Legendary light/particles. Off for previews, thumbnails and tests.
+	-- Attach rarity sparkles/lights. Off for previews, thumbnails and tests.
 	effectsEnabled: boolean?,
 }
 
@@ -89,7 +89,17 @@ export type Kit = {
 		material: Enum.Material
 	) -> { Part },
 	neon: (name: string, size: Vector3, position: Vector3, color: Color3, shape: Enum.PartType?) -> Part,
-	legendaryEffects: (emitterPart: BasePart, idlePart: BasePart?) -> (),
+	-- Neon accent whose hue cycles at runtime (RarityVfx); phase in [0, 1).
+	rgb: (
+		name: string,
+		size: Vector3,
+		position: Vector3,
+		phase: number,
+		shape: Enum.PartType?,
+		rotation: CFrame?
+	) -> Part,
+	-- Legendary only: tag the one isolated part RarityVfx floats.
+	idle: (part: BasePart) -> (),
 	darken: (color: Color3, amount: number) -> Color3,
 	lighten: (color: Color3, amount: number) -> Color3,
 	finish: () -> Model,
@@ -98,13 +108,19 @@ export type Kit = {
 local ROOT_SIZE = 0.2
 local BLACK = Color3.new(0, 0, 0)
 local WHITE = Color3.new(1, 1, 1)
-local NEON_ALLOWED: { [string]: boolean } = { Epic = true, Legendary = true }
+-- The invisible effect volume hugs the visible geometry, slightly inset.
+local EFFECT_VOLUME_FILL = 0.9
+local EFFECT_VOLUME_MIN_SIZE = 0.2
 
--- Attribute names shared with ModelInspector / RarityVfx.
+-- Attribute and part names shared with ModelInspector / RarityVfx.
 local Primitives = {}
 Primitives.ATTR_CATALOG_ID = "catalogId"
 Primitives.ATTR_IDLE_PART = "IdleAnimated"
+Primitives.ATTR_RGB = "RgbCycle"
+Primitives.ATTR_RGB_PHASE = "RgbPhase"
+Primitives.ATTR_EFFECT_VOLUME = "EffectVolume"
 Primitives.ROOT_NAME = "Root"
+Primitives.EFFECT_VOLUME_NAME = "RarityAura"
 
 function Primitives.colorsForStyle(style: Types.Style): Colors
 	local swatches = GameConfig.visual.colorsByStyle[style]
@@ -121,6 +137,54 @@ function Primitives.nominalSize(category: Types.Category): Vector3
 	local scale = GameConfig.placement.studsPerMeter
 	-- Seed order is {width, depth, height}; Roblox Vector3 is (X, Y, Z).
 	return Vector3.new(meters[1] * scale, meters[3] * scale, meters[2] * scale)
+end
+
+-- Neon parts an item may use: rarity cap plus the Gamer style RGB allowance.
+function Primitives.neonCap(definition: FurnitureDefinition): number
+	local visual = GameConfig.visual
+	local bonus = if definition.style == "Gamer" then visual.gamerStyleNeonBonusParts else 0
+	return visual.neonMaxPartsByRarity[definition.rarity] + bonus
+end
+
+export type Bounds = {
+	min: Vector3,
+	max: Vector3,
+	-- Names of parts whose CFrame produced NaN/inf corners (excluded from bounds).
+	nonFinite: { string },
+}
+
+-- Visible-geometry bounds from part corners (works in Lune, unlike
+-- GetBoundingBox). Skips the Root and the invisible rarity effect volume.
+function Primitives.measureBounds(model: Model): Bounds
+	local minCorner = Vector3.new(math.huge, math.huge, math.huge)
+	local maxCorner = Vector3.new(-math.huge, -math.huge, -math.huge)
+	local nonFinite = {}
+	for _, descendant in model:GetDescendants() do
+		if
+			not descendant:IsA("BasePart")
+			or descendant == model.PrimaryPart
+			or descendant:GetAttribute(Primitives.ATTR_EFFECT_VOLUME) == true
+		then
+			continue
+		end
+		local part = descendant :: BasePart
+		local half = part.Size / 2
+		for _, sx in { -1, 1 } do
+			for _, sy in { -1, 1 } do
+				for _, sz in { -1, 1 } do
+					local corner = part.CFrame * Vector3.new(sx * half.X, sy * half.Y, sz * half.Z)
+					-- NaN compares false everywhere and would silently vanish from Min/Max.
+					if corner.X ~= corner.X or corner.Y ~= corner.Y or corner.Z ~= corner.Z then
+						table.insert(nonFinite, part.Name)
+						continue
+					end
+					minCorner = minCorner:Min(corner)
+					maxCorner = maxCorner:Max(corner)
+				end
+			end
+		end
+	end
+	return { min = minCorner, max = maxCorner, nonFinite = nonFinite }
 end
 
 local AXIS_ROTATION: { [Axis]: CFrame } = {
@@ -148,12 +212,18 @@ function Primitives.newKit(definition: FurnitureDefinition, options: BuildOption
 
 	local nominal = Primitives.nominalSize(definition.category)
 	local neonCount = 0
-	local neonCap = if NEON_ALLOWED[definition.rarity] then GameConfig.visual.epicNeonMaxAccentParts else 0
+	local neonCap = Primitives.neonCap(definition)
+	local visual = GameConfig.visual
 
 	local function configure(part: BasePart, name: string, color: Color3, material: Enum.Material)
 		part.Name = name
 		part.Color = color
 		part.Material = material
+		if material == Enum.Material.Metal then
+			part.Reflectance = visual.metalReflectance
+		elseif material == Enum.Material.Glass then
+			part.Reflectance = visual.glassReflectance
+		end
 		part.Anchored = true
 		part.CanTouch = false
 		part.TopSurface = Enum.SurfaceType.Smooth
@@ -295,34 +365,23 @@ function Primitives.newKit(definition: FurnitureDefinition, options: BuildOption
 		return part
 	end
 
-	-- Legendary only. The idle part is tagged even with effects off so QA can
-	-- verify it is isolated; RarityVfx animates it at runtime.
-	function kit.legendaryEffects(emitterPart, idlePart)
-		if definition.rarity ~= "Legendary" then
-			error(`{definition.id}: legendaryEffects used on {definition.rarity} item`)
-		end
-		if idlePart then
-			idlePart:SetAttribute(Primitives.ATTR_IDLE_PART, true)
-			idlePart.CanCollide = false
-		end
-		if not kit.effectsEnabled then
-			return
-		end
-		local visual = GameConfig.visual
-		local light = Instance.new("PointLight")
-		light.Range = visual.legendaryPointLightRangeStudsMax
-		light.Brightness = visual.legendaryPointLightBrightnessMax
-		light.Color = kit.colors.highlight
-		light.Parent = emitterPart
+	function kit.rgb(name, size, position, phase, shape, rotation)
+		local part =
+			kit.neon(name, size, position, Color3.fromHSV(phase % 1, visual.rgbSaturation, visual.rgbValue), shape)
+		part.CFrame = CFrame.new(position) * (rotation or CFrame.new())
+		part:SetAttribute(Primitives.ATTR_RGB, true)
+		part:SetAttribute(Primitives.ATTR_RGB_PHASE, phase % 1)
+		return part
+	end
 
-		local emitter = Instance.new("ParticleEmitter")
-		emitter.Rate = visual.legendaryParticlesPerSecondMax
-		emitter.Lifetime = NumberRange.new(1.2, 2)
-		emitter.Speed = NumberRange.new(0.4, 0.8)
-		emitter.Size = NumberSequence.new(0.12)
-		emitter.Color = ColorSequence.new(kit.colors.highlight)
-		emitter.LightEmission = 0.6
-		emitter.Parent = emitterPart
+	-- The idle part is tagged even with effects off so QA can verify it is
+	-- isolated; RarityVfx animates it at runtime.
+	function kit.idle(part)
+		if definition.rarity ~= "Legendary" then
+			error(`{definition.id}: idle animation used on {definition.rarity} item`)
+		end
+		part:SetAttribute(Primitives.ATTR_IDLE_PART, true)
+		part.CanCollide = false
 	end
 
 	function kit.darken(color, amount)
@@ -333,7 +392,70 @@ function Primitives.newKit(definition: FurnitureDefinition, options: BuildOption
 		return color:Lerp(WHITE, amount)
 	end
 
+	-- Rarity aura: an invisible volume hugging the geometry that carries the
+	-- rarity-colored sparkles and light. Always created for tiers with effects
+	-- (stable part counts); emitters/lights only when effects are enabled.
+	local function addRarityAura()
+		local effect = visual.rarityEffects[definition.rarity]
+		if effect.particlesPerSecond <= 0 and effect.lightRangeStuds <= 0 then
+			return
+		end
+		local bounds = Primitives.measureBounds(model)
+		local size = (bounds.max - bounds.min) * EFFECT_VOLUME_FILL
+		local aura = Instance.new("Part")
+		aura.Name = Primitives.EFFECT_VOLUME_NAME
+		aura.Size = size:Max(Vector3.new(EFFECT_VOLUME_MIN_SIZE, EFFECT_VOLUME_MIN_SIZE, EFFECT_VOLUME_MIN_SIZE))
+		aura.CFrame = CFrame.new((bounds.min + bounds.max) / 2)
+		aura.Transparency = 1
+		aura.Anchored = true
+		aura.CanCollide = false
+		aura.CanQuery = false
+		aura.CanTouch = false
+		aura.CastShadow = false
+		aura:SetAttribute(Primitives.ATTR_EFFECT_VOLUME, true)
+		aura.Parent = model
+		if not kit.effectsEnabled then
+			return
+		end
+
+		local rarityColor = Color3.fromHex(visual.rarityColors[definition.rarity])
+		if effect.particlesPerSecond > 0 then
+			local emitter = Instance.new("ParticleEmitter")
+			emitter.Name = "RaritySparkles"
+			emitter.Rate = effect.particlesPerSecond
+			emitter.Color = ColorSequence.new(rarityColor)
+			emitter.LightEmission = 1
+			emitter.LightInfluence = 0
+			emitter.Lifetime = NumberRange.new(1.4, 2.4)
+			emitter.Speed = NumberRange.new(0.3, 0.9)
+			emitter.Rotation = NumberRange.new(0, 360)
+			emitter.RotSpeed = NumberRange.new(-90, 90)
+			emitter.Size = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0),
+				NumberSequenceKeypoint.new(0.3, 0.22),
+				NumberSequenceKeypoint.new(1, 0),
+			})
+			emitter.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.1),
+				NumberSequenceKeypoint.new(1, 1),
+			})
+			emitter.Shape = Enum.ParticleEmitterShape.Box
+			emitter.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+			emitter.EmissionDirection = Enum.NormalId.Top
+			emitter.Parent = aura
+		end
+		if effect.lightRangeStuds > 0 then
+			local light = Instance.new("PointLight")
+			light.Name = "RarityLight"
+			light.Range = effect.lightRangeStuds
+			light.Brightness = effect.lightBrightness
+			light.Color = rarityColor
+			light.Parent = aura
+		end
+	end
+
 	function kit.finish()
+		addRarityAura()
 		model:SetAttribute(Primitives.ATTR_CATALOG_ID, definition.id)
 		model:SetAttribute("rarity", definition.rarity)
 		model:SetAttribute("style", definition.style)
