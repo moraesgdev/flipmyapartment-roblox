@@ -46,7 +46,9 @@ jobs:
         run: lune run tests/run.luau
 
       - name: Rojo build
-        run: rojo build default.project.json -o build/FlipMyApartment.rbxlx
+        run: |
+          mkdir -p build
+          rojo build default.project.json -o build/FlipMyApartment.rbxlx
 
       - name: Format (StyLua)
         run: stylua --check src tests

@@ -84,7 +84,7 @@ lune run tests/run.luau
 ```
 
 ```bash
-rojo build default.project.json -o build/FlipMyApartment.rbxlx
+mkdir -p build && rojo build default.project.json -o build/FlipMyApartment.rbxlx
 ```
 
 ```bash
@@ -102,7 +102,7 @@ rojo sourcemap default.project.json -o sourcemap.json
 ```
 
 ```bash
-curl -sL -o .tooling/globalTypes.d.luau https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.70.1/scripts/globalTypes.d.luau
+mkdir -p .tooling && curl -sL -o .tooling/globalTypes.d.luau https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.70.1/scripts/globalTypes.d.luau
 ```
 
 ```bash
