@@ -15,13 +15,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from fma import lib  # noqa: E402
-from fma.models_pilot import MODELS  # noqa: E402
+from fma.models import MODELS  # noqa: E402
 
 # Roblox MeshPart hard limit is 20k triangles per mesh; keep items far below.
 TRIANGLE_BUDGET = 12000
 # Decimation aims a little below the budget so rounding never trips the check.
 DECIMATE_TARGET = 10000
 BOUNDS_TOLERANCE = lib.CONFIG["visual"]["boundsToleranceRatio"]
+MIN_FILL = lib.CONFIG["visual"]["boundsMinFillRatio"]
 
 
 def parse_args(argv: list[str]):
@@ -49,6 +50,8 @@ def check(manifest: dict) -> list[str]:
     for axis in ("W", "D", "H"):
         if measured[axis] > nominal[axis] * (1 + BOUNDS_TOLERANCE):
             problems.append(f"{axis} {measured[axis]} > nominal {nominal[axis]} +{BOUNDS_TOLERANCE:.0%}")
+        if measured[axis] < nominal[axis] * MIN_FILL:
+            problems.append(f"{axis} {measured[axis]} < {MIN_FILL:.0%} of nominal {nominal[axis]}")
     if measured["minZ"] < -0.01:
         problems.append(f"geometry below floor (minZ {measured['minZ']})")
     if manifest["triangles"] > TRIANGLE_BUDGET:

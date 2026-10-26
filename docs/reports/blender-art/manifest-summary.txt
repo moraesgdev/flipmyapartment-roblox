@@ -1,0 +1,31 @@
+catalogId | rarity | meshparts | triangles | measured WxDxH (studs) | slots
+cozy_bed | Uncommon | 5 | 9994 | 6.10 x 4.79 x 1.64 | cream:Fabric, duvet:Fabric, frame:Fabric, sage:Fabric, seam:Fabric
+cozy_decor | Common | 6 | 8856 | 1.69 x 1.31 x 1.80 | book_a:SmoothPlastic, book_b:SmoothPlastic, book_c:SmoothPlastic, knit:Fabric, mug:SmoothPlastic, pages:SmoothPlastic
+cozy_lamp | Uncommon | 4 | 6632 | 1.33 x 1.33 x 4.80 | bulb:SmoothPlastic, shade:Fabric, trim:Fabric, wood:Wood
+cozy_sofa | Rare | 5 | 9996 | 6.73 x 2.69 x 2.00 | feet:Wood, pillow:Fabric, puff:Fabric, throw:Fabric, upholstery:Fabric
+cozy_table | Common | 6 | 9994 | 4.20 x 2.40 x 2.35 | drum:Wood, flame:SmoothPlastic, foot:Wood, top:WoodPlanks, wax:SmoothPlastic, wax_sage:SmoothPlastic
+gamer_bed | Rare | 9 | 9990 | 6.00 x 4.92 x 2.05 | accent:Fabric, blanket:Fabric, frame:SmoothPlastic, mattress:Fabric, pillow:Fabric, rgb0:Neon, rgb1:Neon, rgb2:Neon, stripe:SmoothPlastic
+gamer_decor | Legendary | 9 | 4004 | 1.80 x 1.80 x 2.37 | body:SmoothPlastic, crystal:Neon, holo:Glass, orbit:SmoothPlastic, pylon:SmoothPlastic, rgb0:Neon, rgb1:Neon, secondary:SmoothPlastic, spine:Metal
+gamer_lamp | Epic | 6 | 3176 | 1.09 x 1.22 x 4.76 | band:SmoothPlastic, body:SmoothPlastic, cage:Metal, rgb0:Neon, rgb1:Neon, rgb2:Neon
+gamer_sofa | Common | 7 | 7404 | 6.64 x 2.76 x 2.20 | accent:SmoothPlastic, body:Fabric, feet:SmoothPlastic, frame:Fabric, rgb0:Neon, rgb1:Neon, rgb2:Neon
+gamer_table | Common | 8 | 3836 | 4.20 x 2.44 x 2.35 | brace:SmoothPlastic, buttons:SmoothPlastic, channel:SmoothPlastic, leg:SmoothPlastic, rgb0:Neon, rgb1:Neon, rgb2:Neon, top:SmoothPlastic
+luxury_bed | Legendary | 8 | 9994 | 6.06 x 5.14 x 2.41 | cream:Fabric, crystal:Glass, fabric:Fabric, glow:Neon, gold:Metal, orb:Metal, slate:Fabric, tufting:Fabric
+luxury_decor | Legendary | 6 | 4708 | 1.50 x 1.50 x 2.35 | column:SmoothPlastic, gem:Neon, glow:Neon, gold:Metal, jewel:Glass, plinth:SmoothPlastic
+luxury_lamp | Epic | 5 | 5312 | 1.31 x 1.31 x 4.63 | base:SmoothPlastic, bulb:Neon, crystal:Glass, gold:Metal, slate:Metal
+luxury_sofa | Epic | 3 | 9998 | 6.60 x 2.91 x 2.33 | glow:Neon, gold:Metal, velvet:Fabric
+luxury_table | Rare | 4 | 9998 | 4.20 x 2.40 x 2.45 | crystal:Glass, gold:Metal, slate:Metal, stone:SmoothPlastic
+minimalist_bed | Uncommon | 4 | 7664 | 6.00 x 4.92 x 1.80 | line:SmoothPlastic, linen:Fabric, oak:WoodPlanks, throw:Fabric
+minimalist_decor | Epic | 5 | 5112 | 1.60 x 1.30 x 2.01 | charcoal:SmoothPlastic, glint:Neon, greige:SmoothPlastic, oak:Wood, white:SmoothPlastic
+minimalist_lamp | Rare | 5 | 3312 | 1.35 x 0.90 x 4.47 | base:SmoothPlastic, diffuser:SmoothPlastic, halo:SmoothPlastic, metal:Metal, oak:Wood
+minimalist_sofa | Common | 3 | 8828 | 6.58 x 2.69 x 2.12 | body:Fabric, plinth:Wood, seat:Fabric
+minimalist_table | Common | 2 | 4256 | 4.20 x 2.40 x 2.45 | oak:Wood, vase:SmoothPlastic
+modern_bed | Uncommon | 6 | 9996 | 6.00 x 4.84 x 2.25 | accent:Fabric, base:SmoothPlastic, frame:SmoothPlastic, mattress:Fabric, metal:Metal, throw:Fabric
+modern_decor | Epic | 5 | 3904 | 1.34 x 1.32 x 2.40 | glow:Neon, metal:Metal, pedestal:SmoothPlastic, ring2:Metal, ring:SmoothPlastic
+modern_lamp | Common | 4 | 5164 | 1.32 x 0.90 x 4.76 | base:SmoothPlastic, bulb:SmoothPlastic, metal:Metal, shade:SmoothPlastic
+modern_sofa | Common | 3 | 9998 | 6.60 x 2.75 x 2.15 | body:Fabric, cushion:Fabric, metal:Metal
+modern_table | Rare | 4 | 4740 | 4.20 x 2.40 x 2.25 | frame:SmoothPlastic, glass:Glass, metal:Metal, shelf:Wood
+rustic_bed | Common | 6 | 9992 | 6.10 x 4.90 x 2.32 | mattress:Fabric, planks_dark:WoodPlanks, planks_light:WoodPlanks, quilt:Fabric, rail:Wood, strip:Fabric
+rustic_decor | Rare | 4 | 3428 | 1.43 x 1.48 x 2.55 | dark:Wood, eye:SmoothPlastic, mid:Wood, stone:SmoothPlastic
+rustic_lamp | Common | 5 | 3760 | 1.20 x 1.20 x 5.16 | diffuser:SmoothPlastic, iron:Metal, post:Wood, roof:WoodPlanks, wood:Wood
+rustic_sofa | Uncommon | 6 | 9990 | 6.66 x 2.78 x 2.30 | deck:WoodPlanks, frame:Wood, linen:Fabric, peg:Wood, pillow:Fabric, rail:Wood
+rustic_table | Uncommon | 2 | 2256 | 4.20 x 2.40 x 2.26 | frame:Wood, top:WoodPlanks
