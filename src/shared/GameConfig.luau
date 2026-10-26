@@ -128,6 +128,12 @@ export type GameConfig = {
 		legendaryIdleAmplitudeStudsMax: number,
 		legendaryIdleHzMax: number,
 		showroomSpacingStuds: number,
+		showroomOriginStuds: { number },
+		showroomFloorColor: string,
+		rarityLabelColors: { [Rarity]: string },
+		-- Builder QA: measured bounds must be <= nominal * (1 + tolerance) and >= nominal * minFill.
+		boundsToleranceRatio: number,
+		boundsMinFillRatio: number,
 	},
 	data: {
 		storeName: string,
@@ -318,6 +324,17 @@ local config: GameConfig = {
 		legendaryIdleAmplitudeStudsMax = 0.15,
 		legendaryIdleHzMax = 0.3,
 		showroomSpacingStuds = 11,
+		showroomOriginStuds = { 0, 0, -20 },
+		showroomFloorColor = "#2E333B",
+		rarityLabelColors = {
+			Common = "#C9CED6",
+			Uncommon = "#6BD08A",
+			Rare = "#4FA3FF",
+			Epic = "#B26BFF",
+			Legendary = "#FFB13B",
+		},
+		boundsToleranceRatio = 0.1,
+		boundsMinFillRatio = 0.6,
 	},
 	data = {
 		storeName = "FlipMyApartment_Player_v1",

@@ -97,7 +97,7 @@ No duplicated persisted `sumBaseValue` or `styleAffinity`: those are recomputed 
 | `customers.settingsById` | budgets and patience of six profiles |
 | `upgrades` | max levels and price curves |
 | `remoteLimits` | per-command security limits |
-| `visual` | palette, rarity effects, showroom spacing |
+| `visual` | palette, rarity effects, showroom spacing/origin/floor color, rarity label colors, builder QA bounds tolerance (`boundsToleranceRatio`) and minimum fill (`boundsMinFillRatio`) — the last five added in F2 |
 | `data` | profile schema, store naming, adapter retry policy when applicable |
 | `debug` | Studio-only and diagnostic switches |
 

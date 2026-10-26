@@ -223,6 +223,36 @@ function DataValidator.validateConfig(config: GameConfig): { string }
 		end
 		check(valid, `visual.colorsByStyle.{style} must have four #RRGGBB colors`)
 	end
+	local visual = config.visual
+	check(
+		isPositive(visual.boundsToleranceRatio) and visual.boundsToleranceRatio < 1,
+		"visual.boundsToleranceRatio must be in (0, 1)"
+	)
+	check(
+		isPositive(visual.boundsMinFillRatio) and visual.boundsMinFillRatio <= 1,
+		"visual.boundsMinFillRatio must be in (0, 1]"
+	)
+	check(isPositive(visual.showroomSpacingStuds), "visual.showroomSpacingStuds must be positive")
+	local origin = visual.showroomOriginStuds
+	check(
+		#origin == 3 and isFiniteNumber(origin[1]) and isFiniteNumber(origin[2]) and isFiniteNumber(origin[3]),
+		"visual.showroomOriginStuds must be three finite numbers"
+	)
+	check(
+		string.match(visual.showroomFloorColor, "^#%x%x%x%x%x%x$") ~= nil,
+		"visual.showroomFloorColor must be #RRGGBB"
+	)
+	for _, name in RARITIES do
+		local hex = visual.rarityLabelColors[name :: any]
+		check(
+			hex ~= nil and string.match(hex, "^#%x%x%x%x%x%x$") ~= nil,
+			`visual.rarityLabelColors.{name} must be #RRGGBB`
+		)
+	end
+	check(
+		isNonNegativeInteger(visual.epicNeonMaxAccentParts),
+		"visual.epicNeonMaxAccentParts must be a non-negative integer"
+	)
 
 	-- data / debug
 	check(
