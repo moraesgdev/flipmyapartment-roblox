@@ -1,0 +1,100 @@
+{
+  "catalogId": "luxury_bed",
+  "style": "Luxury",
+  "category": "Bed",
+  "rarity": "Legendary",
+  "nominalStuds": {
+    "W": 6.0,
+    "D": 4.8,
+    "H": 2.25
+  },
+  "measuredStuds": {
+    "W": 6.063,
+    "D": 5.14,
+    "H": 2.409,
+    "minZ": 0.001
+  },
+  "triangles": 9994,
+  "slots": {
+    "fabric": {
+      "color": "body",
+      "material": "Fabric",
+      "rgbPhase": null,
+      "transparency": 0.0,
+      "shade": 0.0,
+      "triangles": 216,
+      "minZ": 0.005,
+      "maxZ": 2.0
+    },
+    "gold": {
+      "color": "highlight",
+      "material": "Metal",
+      "rgbPhase": null,
+      "transparency": 0.0,
+      "shade": 0.0,
+      "triangles": 1770,
+      "minZ": 0.001,
+      "maxZ": 2.25
+    },
+    "glow": {
+      "color": "highlight",
+      "material": "Neon",
+      "rgbPhase": null,
+      "transparency": 0.0,
+      "shade": 0.0,
+      "triangles": 138,
+      "minZ": 0.005,
+      "maxZ": 0.054
+    },
+    "cream": {
+      "color": "secondary",
+      "material": "Fabric",
+      "rgbPhase": null,
+      "transparency": 0.0,
+      "shade": 0.0,
+      "triangles": 1702,
+      "minZ": 0.501,
+      "maxZ": 1.403
+    },
+    "slate": {
+      "color": "contrast",
+      "material": "Fabric",
+      "rgbPhase": null,
+      "transparency": 0.0,
+      "shade": 0.0,
+      "triangles": 850,
+      "minZ": 0.911,
+      "maxZ": 1.265
+    },
+    "tufting": {
+      "color": "secondary",
+      "material": "Fabric",
+      "rgbPhase": null,
+      "transparency": 0.0,
+      "shade": 0.0,
+      "triangles": 5148,
+      "minZ": 0.475,
+      "maxZ": 1.825
+    },
+    "crystal": {
+      "color": "#CDEBFF",
+      "material": "Glass",
+      "rgbPhase": null,
+      "transparency": 0.2,
+      "shade": 0.0,
+      "triangles": 40,
+      "minZ": 1.87,
+      "maxZ": 2.17
+    },
+    "orb": {
+      "color": "highlight",
+      "material": "Metal",
+      "rgbPhase": null,
+      "transparency": 0.0,
+      "shade": 0.0,
+      "triangles": 130,
+      "minZ": 2.19,
+      "maxZ": 2.41
+    }
+  }
+}

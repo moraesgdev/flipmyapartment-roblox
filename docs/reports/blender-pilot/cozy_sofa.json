@@ -1,0 +1,70 @@
+{
+  "catalogId": "cozy_sofa",
+  "style": "Cozy",
+  "category": "Sofa",
+  "rarity": "Rare",
+  "nominalStuds": {
+    "W": 6.6,
+    "D": 2.7,
+    "H": 2.55
+  },
+  "measuredStuds": {
+    "W": 6.731,
+    "D": 2.685,
+    "H": 2.004,
+    "minZ": -0.0
+  },
+  "triangles": 9996,
+  "slots": {
+    "feet": {
+      "color": "body",
+      "material": "Wood",
+      "rgbPhase": null,
+      "transparency": 0.0,
+      "shade": -0.35,
+      "triangles": 886,
+      "minZ": -0.0,
+      "maxZ": 0.22
+    },
+    "upholstery": {
+      "color": "body",
+      "material": "Fabric",
+      "rgbPhase": null,
+      "transparency": 0.0,
+      "shade": 0.0,
+      "triangles": 4528,
+      "minZ": 0.203,
+      "maxZ": 2.004
+    },
+    "puff": {
+      "color": "secondary",
+      "material": "Fabric",
+      "rgbPhase": null,
+      "transparency": 0.0,
+      "shade": 0.0,
+      "triangles": 2264,
+      "minZ": 0.687,
+      "maxZ": 1.253
+    },
+    "pillow": {
+      "color": "highlight",
+      "material": "Fabric",
+      "rgbPhase": null,
+      "transparency": 0.0,
+      "shade": 0.0,
+      "triangles": 754,
+      "minZ": 1.015,
+      "maxZ": 1.825
+    },
+    "throw": {
+      "color": "contrast",
+      "material": "Fabric",
+      "rgbPhase": null,
+      "transparency": 0.0,
+      "shade": 0.0,
+      "triangles": 1564,
+      "minZ": 0.218,
+      "maxZ": 1.732
+    }
+  }
+}
