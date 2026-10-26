@@ -237,9 +237,9 @@ local config: GameConfig = {
 		randomUnitEpsilon = 1e-09,
 	},
 	rolling = {
-		baseCooldownSeconds = 3.0,
-		cooldownReductionPerSpeedLevelSeconds = 0.2,
-		minCooldownSeconds = 0.8,
+		baseCooldownSeconds = 1.5,
+		cooldownReductionPerSpeedLevelSeconds = 0.1,
+		minCooldownSeconds = 0.5,
 		maxRollsPerAutoLoop = 1,
 	},
 	furnitureBaseValues = {
