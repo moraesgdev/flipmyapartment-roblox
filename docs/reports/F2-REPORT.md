@@ -1,6 +1,6 @@
 # Phase Report — F2 / Flip My Apartment
 
-> **Status:** iteration 2 (art direction v2, ADR-0006) · source/build/automated PASS · Studio boot of iteration 1 confirmed by owner · **Visual gate: PENDING owner approval** · **Date:** 2026-10-26 · **Owner/agent:** Matheus / Claude · **Branch/commit:** `feat/f2-showroom` @ `554658a` (+ this report)
+> **Status:** iteration 2 (art direction v2, ADR-0006) · source/build/automated PASS · Studio boot of iteration 1 confirmed by owner · **Visual gate: APPROVED by owner (2026-10-26, iteration 2)** · **Date:** 2026-10-26 · **Owner/agent:** Matheus / Claude · **Branch/commit:** `feat/f2-showroom` @ `d57129d` (+ approval record)
 
 ## Five-line pre-implementation plan
 
@@ -44,7 +44,9 @@
 
 ## Visual evidence
 
-**NOT AVAILABLE**: pending owner captures (docs/16 §5): `showroom-all-30.png`, six `showroom-<style>.png` and runtime notes. The inspection table is available at `docs/reports/F2/showroom-inspection.txt`.
+- Iteration 1 (real Studio, owner): `F2/iteration-1-showroom-top.png`, `F2/iteration-1-showroom-front.png`. These led to the iteration 2 feedback.
+- Iteration 2: **the owner reviewed it in their own Studio session and approved it in chat on 2026-10-26** ("aprovo o visual dos 30 móveis"). Iteration 2 screenshots were **not provided** to the agent, so the docs/16 §5 capture set (`showroom-all-30.png`, six `showroom-<style>.png`) is incomplete. The approval is the owner's product decision; the missing captures are recorded as a known gap.
+- Builder QA table: `docs/reports/F2/showroom-inspection.txt`.
 
 ## Iteration 2 — owner feedback and art direction v2
 
@@ -76,7 +78,7 @@
 
 - Counts include Root and, for Rare+, the invisible `RarityAura`. Effects per tier follow ADR-0006: 14 emitters and 8 lights across the showroom (6 Rare, 5 Epic, 3 Legendary), 19 RGB parts, 3 idle parts. All values come from GameConfig.
 - FPS and frame time: **not measured** (needs Studio). Build time is printed by the showroom script.
-- Owner visual decision: **PENDING**.
+- Owner visual decision: **APPROVED** (iteration 2, 2026-10-26).
 
 ## Acceptance matrix
 
@@ -90,19 +92,18 @@
 | No errors / leaks | PASS (headless) · NOT RUN (Studio) | 100-build stress; tween cancelled on destroy |
 | Showroom 6×5, labels, idempotent | PASS (headless) · NOT RUN (Studio) | showroom test |
 | Studio-only safeguard | PASS | gate + project guard test |
-| Screenshots: all 30 + six rows | **NOT RUN** | owner |
-| Owner visual approval | **PENDING** | owner |
+| Screenshots: all 30 + six rows | PARTIAL | iteration 1 overview captures only; iteration 2 captures not provided |
+| Owner visual approval | **PASS** | owner approval in chat, 2026-10-26 (iteration 2) |
 
 ## Known issues
 
 | Severity | Issue | Impact | Next action |
 |---|---|---|---|
-| P1 | Iteration 2 look not yet seen | May need another art pass | Owner reviews the showroom; per-item feedback |
 | P1 | Effects and Future lighting cost unmeasured | Possible FPS drop on low-end mobile with many Rare+ items | Measure in Studio (MicroProfiler) and on a phone during F4 apartment QA |
+| P2 | Iteration 2 screenshots missing from the evidence set | Visual regressions harder to compare later | Capture `showroom-all-30.png` + six rows on the next Studio session |
 | P2 | Corner-based bounds overstate round parts slightly | QA errs on the strict side | Accept; compare with `GetBoundingBox` in Studio if needed |
 | P2 | Idle tween and RGB loop run on the server in the preview | Replicated CFrame/color updates (3 + 19 parts) | Fine for Studio preview; run on the client for the F4 apartment |
 
 ## Next phase (do not implement)
 
-- F3: server RNG, inventory, reveal UI. **Blocked until owner visual approval of all 30 models.**
-- **Explicit stop:** awaiting owner Studio review of the showroom.
+- F3: server RNG, inventory, reveal UI. **Unblocked**: the owner approved the 30 models and authorized F3 ("Pode seguir").

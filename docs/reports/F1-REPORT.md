@@ -41,7 +41,7 @@
 
 ## Verified: Roblox Studio runtime
 
-- **PASS (run by owner, 2026-10-26 18:26).** Roblox Studio, local Play, 1 client, desktop. The agent has no Studio access; evidence is owner screenshots of the Developer Console (F9).
+- **PASS (run by owner, 2026-10-26 18:26).** Roblox Studio, local Play, 1 client, desktop. The agent has no Studio access; evidence is owner screenshots of the Developer Console (F9). Saved as `docs/reports/F1/studio-boot-client-console.png` and `studio-boot-server-console.png`.
 - Steps: open `build/FlipMyApartment.rbxlx` (built at `248b552`) → Play → F9 → Log. Server: `[Boot] Data valid: config v1, 30 furniture, 6 customers`. Client: `[Client] Shared contracts loaded: 30 furniture, 6 customers`. Error and warning counters: 0. The player spawns on the dev baseplate (an earlier build without ground caused an endless respawn loop; fixed in `248b552`).
 
 ## Adversarial / security review
