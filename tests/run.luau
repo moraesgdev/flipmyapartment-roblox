@@ -202,12 +202,13 @@ test("config tables are frozen at runtime", function()
 	expect(not okCatalog, "catalog row was mutable")
 end)
 
-test("protocol: ten commands, seventeen stable result codes", function()
-	expect(#NetworkProtocol.COMMANDS == 10, "commands")
+test("protocol: eleven commands (ten + SYNC), seventeen stable result codes", function()
+	expect(#NetworkProtocol.COMMANDS == 11, "commands")
 	expect(#NetworkProtocol.RESULT_CODES == 17, "result codes")
 	expect(NetworkProtocol.isCommand("ROLL") and not NetworkProtocol.isCommand("GIVE_COINS"), "isCommand")
 	for _, command in NetworkProtocol.COMMANDS do
 		expect(NetworkProtocol.PAYLOAD_KEYS[command] ~= nil, `payload keys for {command}`)
+		expect(GameConfig.remoteLimits[NetworkProtocol.RATE_LIMIT_KEYS[command]] ~= nil, `rate limit for {command}`)
 	end
 end)
 
@@ -303,6 +304,10 @@ end)
 -- F2 visual factory ---------------------------------------------------------
 
 require("./visual")(test, expect)
+
+-- F3 roll, inventory and command pipeline -------------------------------------
+
+require("./roll")(test, expect)
 
 -- Rojo mapping ---------------------------------------------------------------
 

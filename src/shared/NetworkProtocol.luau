@@ -1,6 +1,7 @@
 --!strict
 -- Wire contract shared by client and server (docs/03-NETWORK-AND-SECURITY.md).
--- F1 defines names and enumerations only; validation/dispatch arrive in F3+.
+-- Server-side validation lives in server/Network/ProtocolValidator; this module
+-- is the single list of names both sides agree on.
 
 local Types = require("./Types")
 
@@ -9,9 +10,12 @@ type ResultCode = Types.ResultCode
 
 local NetworkProtocol = {}
 
--- Single RemoteEvent command gateway; created by the server under ReplicatedStorage.
+-- Created by the server under ReplicatedStorage.Remotes. Client -> server
+-- commands go through COMMAND; server -> client acks and snapshots through
+-- SERVER_MESSAGE.
 NetworkProtocol.REMOTE_FOLDER_NAME = "Remotes"
 NetworkProtocol.COMMAND_REMOTE_NAME = "Command"
+NetworkProtocol.SERVER_MESSAGE_REMOTE_NAME = "ServerMessage"
 
 NetworkProtocol.COMMANDS = table.freeze({
 	"ROLL",
@@ -24,6 +28,7 @@ NetworkProtocol.COMMANDS = table.freeze({
 	"BUY_UPGRADE",
 	"BUY_APARTMENT_TIER",
 	"SET_AUTO_ROLL",
+	"SYNC",
 } :: { CommandName })
 
 NetworkProtocol.RESULT_CODES = table.freeze({
@@ -58,7 +63,23 @@ NetworkProtocol.PAYLOAD_KEYS = table.freeze({
 	BUY_UPGRADE = table.freeze({ "upgradeId" }),
 	BUY_APARTMENT_TIER = table.freeze({ "tier" }),
 	SET_AUTO_ROLL = table.freeze({ "enabled" }),
+	SYNC = table.freeze({}),
 } :: { [CommandName]: { string } })
+
+-- GameConfig.remoteLimits key holding each command's per-second token rate.
+NetworkProtocol.RATE_LIMIT_KEYS = table.freeze({
+	ROLL = "rollPerSecond",
+	PLACE = "placePerSecond",
+	REMOVE = "removePerSecond",
+	LIST = "listPerSecond",
+	ACCEPT = "negotiationPerSecond",
+	DECLINE = "negotiationPerSecond",
+	COUNTER = "negotiationPerSecond",
+	BUY_UPGRADE = "upgradePerSecond",
+	BUY_APARTMENT_TIER = "upgradePerSecond",
+	SET_AUTO_ROLL = "autoRollTogglePerSecond",
+	SYNC = "syncPerSecond",
+} :: { [CommandName]: string })
 
 function NetworkProtocol.isCommand(value: unknown): boolean
 	return type(value) == "string" and table.find(NetworkProtocol.COMMANDS, value :: any) ~= nil
