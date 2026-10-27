@@ -132,11 +132,36 @@ function Primitives.colorsForStyle(style: Types.Style): Colors
 	}
 end
 
-function Primitives.nominalSize(category: Types.Category): Vector3
+-- Every builder (the Lua Part builders and the Blender meshes in
+-- assets/FurnitureMeshes.rbxm) is authored at this scale. kit.finish() scales
+-- the result to GameConfig.placement.studsPerMeter, so the game scale is
+-- tuned in config without re-authoring or re-importing anything (ADR-0009).
+Primitives.AUTHORED_STUDS_PER_METER = 3
+
+function Primitives.scaleFactor(): number
+	return GameConfig.placement.studsPerMeter / Primitives.AUTHORED_STUDS_PER_METER
+end
+
+-- Nominal category size in studs at `studsPerMeter` (default: the game scale).
+function Primitives.nominalSize(category: Types.Category, studsPerMeter: number?): Vector3
 	local meters = GameConfig.placement.dimensionMetersByCategory[category]
-	local scale = GameConfig.placement.studsPerMeter
+	local scale = studsPerMeter or GameConfig.placement.studsPerMeter
 	-- Seed order is {width, depth, height}; Roblox Vector3 is (X, Y, Z).
 	return Vector3.new(meters[1] * scale, meters[3] * scale, meters[2] * scale)
+end
+
+-- Uniformly scales every part except the Root about the model origin.
+function Primitives.scaleParts(model: Model, factor: number)
+	if factor == 1 then
+		return
+	end
+	for _, descendant in model:GetDescendants() do
+		if descendant:IsA("BasePart") and descendant ~= model.PrimaryPart then
+			local cframe = descendant.CFrame
+			descendant.Size *= factor
+			descendant.CFrame = cframe + cframe.Position * (factor - 1)
+		end
+	end
 end
 
 -- Neon parts an item may use: rarity cap plus the Gamer style RGB allowance.
@@ -210,7 +235,8 @@ function Primitives.newKit(definition: FurnitureDefinition, options: BuildOption
 	root.Parent = model
 	model.PrimaryPart = root
 
-	local nominal = Primitives.nominalSize(definition.category)
+	-- Builders work in authored units; kit.finish() scales to the game scale.
+	local nominal = Primitives.nominalSize(definition.category, Primitives.AUTHORED_STUDS_PER_METER)
 	local neonCount = 0
 	local neonCap = Primitives.neonCap(definition)
 	local visual = GameConfig.visual
@@ -455,6 +481,7 @@ function Primitives.newKit(definition: FurnitureDefinition, options: BuildOption
 	end
 
 	function kit.finish()
+		Primitives.scaleParts(model, Primitives.scaleFactor())
 		addRarityAura()
 		model:SetAttribute(Primitives.ATTR_CATALOG_ID, definition.id)
 		model:SetAttribute("rarity", definition.rarity)

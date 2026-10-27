@@ -23,6 +23,7 @@ local Visual = Shared:WaitForChild("Visual")
 local ShowroomGenerator = require(Visual:WaitForChild("ShowroomGenerator"))
 local ModelInspector = require(Visual:WaitForChild("ModelInspector"))
 local RarityVfx = require(Visual:WaitForChild("RarityVfx"))
+local FurnitureFactory = require(Visual:WaitForChild("FurnitureFactory"))
 
 local startedAt = os.clock()
 local result = ShowroomGenerator.generate(Workspace, { effectsEnabled = true })
@@ -50,6 +51,21 @@ end
 print(
 	`[Showroom] Built {#result.reports} items in {string.format("%.1f", elapsedMs)} ms, {totalParts} furniture parts, {rgbParts} RGB parts, {idleCount} idle animations, {failures} QA failures`
 )
+local meshBuilt, partBuilt = 0, 0
+for _, model in result.showroom:GetChildren() do
+	if model:IsA("Model") then
+		local source = model:GetAttribute(FurnitureFactory.SOURCE_ATTRIBUTE)
+		if source == "mesh" then
+			meshBuilt += 1
+		elseif source == "parts" then
+			partBuilt += 1
+		end
+	end
+end
+print(`[Showroom] Sources: {meshBuilt} from Blender meshes, {partBuilt} from Part builders`)
+for catalogId, reason in FurnitureFactory.meshIssues() do
+	warn(`[Showroom] Mesh fallback {catalogId}: {reason}`)
+end
 print("[Showroom] Inspection:\n" .. ModelInspector.formatReport(result.reports))
 if failures > 0 then
 	warn(`[Showroom] {failures} item(s) failed automatic QA; see inspection above`)

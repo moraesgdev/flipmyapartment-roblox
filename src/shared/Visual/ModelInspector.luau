@@ -36,7 +36,7 @@ local ALLOWED_MATERIALS: { [Enum.Material]: boolean } = {
 	[Enum.Material.Metal] = true,
 }
 
-local FORBIDDEN_CLASSES = { "Script", "LocalScript", "ModuleScript", "MeshPart", "UnionOperation" }
+local FORBIDDEN_CLASSES = { "Script", "LocalScript", "ModuleScript", "UnionOperation" }
 
 local ModelInspector = {}
 

@@ -3,6 +3,7 @@
 -- (docs/04 §6). Output is cosmetic only; no economic value comes from here.
 
 local FurnitureCatalog = require("../FurnitureCatalog")
+local MeshAssembler = require("./MeshAssembler")
 local Primitives = require("./Primitives")
 local Types = require("../Types")
 
@@ -40,16 +41,61 @@ for builderId in registry do
 	end
 end
 
+local MESH_LIBRARY_NAME = "FurnitureMeshes"
+
+-- Blender meshes (ADR-0008) are preferred; the Part builders remain the
+-- fallback when the library or an item's template is missing or invalid.
+local meshLibraryOverride: Instance? = nil
+local hasOverride = false
+local meshIssues: { [string]: string } = {}
+
 local FurnitureFactory = {}
+FurnitureFactory.SOURCE_ATTRIBUTE = "builtFrom"
+
+-- Tests (and tools) inject a library explicitly; nil restores auto-discovery
+-- of ReplicatedStorage.FurnitureMeshes.
+function FurnitureFactory.setMeshLibrary(library: Instance?)
+	meshLibraryOverride = library
+	hasOverride = library ~= nil
+	table.clear(meshIssues)
+end
+
+local function meshLibrary(): Instance?
+	if hasOverride then
+		return meshLibraryOverride
+	end
+	return game:GetService("ReplicatedStorage"):FindFirstChild(MESH_LIBRARY_NAME)
+end
+
+-- Reasons a mesh template was rejected (catalogId -> reason), for QA.
+function FurnitureFactory.meshIssues(): { [string]: string }
+	return table.clone(meshIssues)
+end
 
 function FurnitureFactory.build(catalogId: string, options: Primitives.BuildOptions?): Model
 	local definition: Types.FurnitureDefinition? = FurnitureCatalog.get(catalogId)
 	if definition == nil then
 		error(`FurnitureFactory: unknown catalogId "{catalogId}"`)
 	end
+	local library = meshLibrary()
+	local template = if library then library:FindFirstChild(catalogId) else nil
+	if template and meshIssues[catalogId] == nil then
+		local kit = Primitives.newKit(definition, options)
+		local problem = MeshAssembler.assemble(kit, template)
+		if problem == nil then
+			local model = kit.finish()
+			model:SetAttribute(FurnitureFactory.SOURCE_ATTRIBUTE, "mesh")
+			return model
+		end
+		-- Remember once; never crash a reveal over a bad asset.
+		meshIssues[catalogId] = problem
+		kit.model:Destroy()
+	end
 	local kit = Primitives.newKit(definition, options)
 	registry[definition.builderId](kit)
-	return kit.finish()
+	local model = kit.finish()
+	model:SetAttribute(FurnitureFactory.SOURCE_ATTRIBUTE, "parts")
+	return model
 end
 
 function FurnitureFactory.registeredIds(): { string }

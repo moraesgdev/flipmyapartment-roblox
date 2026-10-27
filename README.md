@@ -128,6 +128,20 @@ New-Item -ItemType Directory -Force build | Out-Null; rojo build default.project
 4. Pity: roll until the counter reaches "EPIC+ GUARANTEED NEXT"; the next roll must be Epic or Legendary.
 5. Two players: Test tab → Clients and Servers → 2 players → Start. Each player's coins and inventory must stay independent.
 
+## Blender furniture models (ADR-0008)
+
+All 30 items are also built as meshes by Python scripts run in Blender 4.5 headless. One slot = one future Roblox MeshPart with config-driven Color and Material.
+
+```bash
+"/c/Program Files/Blender Foundation/Blender 4.5/blender.exe" -b --factory-startup -P tools/blender/build.py
+```
+
+```bash
+"/c/Program Files/Blender Foundation/Blender 4.5/blender.exe" -b --factory-startup -P tools/blender/lineup.py
+```
+
+`build.py` writes `build/blender/<id>.fbx`, `<id>.json` (slots, triangles, bounds) and `previews/<id>.png`, and fails if an item breaks the bounds, floor or triangle budget. `lineup.py` renders the 6 × 5 review images. Review copies are in `docs/reports/blender-art/`. The imported meshes live in `assets/FurnitureMeshes.rbxm` (mapped to `ReplicatedStorage.FurnitureMeshes`) and are used at runtime; the Part builders are the fallback. After changing a model: rebuild in Blender, run `lune run tools/gen_mesh_slots.luau`, re-import the changed FBX in Studio and re-save the `.rbxm`.
+
 ## F2 showroom (visual review)
 
 The showroom builds all 30 furniture models in a 6 × 5 grid (rows = styles, columns = categories) with labels. It runs **only in Studio** and only in the place built from `showroom.project.json`. The live place never enables it (ADR-0005).
