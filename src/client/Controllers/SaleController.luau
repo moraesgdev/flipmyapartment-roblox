@@ -101,7 +101,7 @@ function SaleController.start(deps: SaleDeps)
 	card.Visible = false
 	card.ZIndex = 20
 	local stroke = card:FindFirstChildOfClass("UIStroke") :: UIStroke
-	stroke.Thickness = 3
+	stroke.Thickness = 2
 	stroke.Transparency = 0
 	stroke.Color = Color3.new(1, 1, 1)
 	local rainbow = Theme.rainbow(stroke)
@@ -139,9 +139,9 @@ function SaleController.start(deps: SaleDeps)
 	end
 	local counterButtons: { TextButton } = {}
 	for index, percent in COUNTER_PERCENTS do
-		counterButtons[index] = button(`Counter{percent}`, "", 14 + (index - 1) * 134, 96, 124, Theme.vivid(index + 1))
+		counterButtons[index] = button(`Counter{percent}`, "", 14 + (index - 1) * 134, 96, 124, Theme.PANEL_LIGHT)
 	end
-	local acceptButton = button("Accept", Strings.ACCEPT, 14, 146, 192, Color3.fromRGB(30, 200, 90))
+	local acceptButton = button("Accept", Strings.ACCEPT, 14, 146, 192, Theme.MONEY)
 	local declineButton = button("Decline", Strings.DECLINE, 214, 146, 192, Theme.DANGER)
 
 	local offerId: string? = nil

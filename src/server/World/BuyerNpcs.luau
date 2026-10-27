@@ -33,6 +33,9 @@ local LOVE = "😍"
 local MEH = "😐"
 local SOLD = "🤑 DEAL!"
 local BYE = "👋"
+-- Roblox default R15 animations (the generated rig has no Animate script).
+local WALK_ANIMATION = "rbxassetid://507777826"
+local IDLE_ANIMATION = "rbxassetid://507766388"
 
 export type Friend = { userId: number, displayName: string }
 
@@ -122,6 +125,29 @@ local function roomPoint(session: Session, localPoint: Vector3): Vector3
 	return Vector3.new(corner.X + localPoint.X, ApartmentLayout.FLOOR_TOP, corner.Z + localPoint.Z)
 end
 
+-- Walk/idle tracks on the server-side Animator replicate to every client.
+local function loadTracks(humanoid: Humanoid): (AnimationTrack?, AnimationTrack?)
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	if animator == nil then
+		animator = Instance.new("Animator")
+		animator.Parent = humanoid
+	end
+	local function load(id: string, priority: Enum.AnimationPriority): AnimationTrack?
+		local animation = Instance.new("Animation")
+		animation.AnimationId = id
+		local ok, track = pcall(function()
+			return (animator :: Animator):LoadAnimation(animation)
+		end)
+		if not ok then
+			return nil
+		end
+		track.Priority = priority
+		track.Looped = true
+		return track
+	end
+	return load(WALK_ANIMATION, Enum.AnimationPriority.Movement), load(IDLE_ANIMATION, Enum.AnimationPriority.Idle)
+end
+
 local function walkTo(humanoid: Humanoid, target: Vector3)
 	local done = false
 	local connection = humanoid.MoveToFinished:Connect(function()
@@ -189,6 +215,23 @@ function BuyerNpcs.new(deps: BuyerNpcsDeps): BuyerNpcs
 		if root then
 			root:SetNetworkOwner(nil)
 		end
+		local walk, idle = loadTracks(humanoid)
+		if idle then
+			idle:Play()
+		end
+		humanoid.Running:Connect(function(speed: number)
+			if walk == nil then
+				return
+			end
+			if speed > 0.5 then
+				if not walk.IsPlaying then
+					walk:Play(0.15)
+				end
+				walk:AdjustSpeed(speed / 16)
+			elseif walk.IsPlaying then
+				walk:Stop(0.2)
+			end
+		end)
 
 		-- Through the door, then a look at a few items.
 		local room = OccupancyGrid.room(session.data.apartmentTier)
