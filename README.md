@@ -113,6 +113,17 @@ luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@rob
 
 4. **Studio (NOT RUN by the agent):** open `build/FlipMyApartment.rbxlx` (or `rojo serve` + plugin), press Play and expect `[Boot] Data valid: config v1, 30 furniture, 6 customers` in the server output and `[Client] Shared contracts loaded: 30 furniture, 6 customers` in the client output.
 
+## F4 apartment placement (Studio QA)
+
+Each player gets an apartment plot (floor, baseboards, walls, doorway) and spawns on its porch. Open `build/FlipMyApartment.rbxlx`, press Play, roll a few items, then:
+
+1. **INVENTORY** → tap a card: a ghost follows the pointer, snapped to the grid, **green** where valid and **red** where not (the reason appears on the bar).
+2. **R** / **ROTATE** turns it 90°; click / **PLACE** places it; **Esc** / **CANCEL** stops. The doorway strip by the door always stays free.
+3. Click a placed item: **MOVE** picks it up again (same item), **STORE** returns it to the inventory.
+4. **ROOM** switches to an overhead room camera (Q/E or the arrows to turn, wheel/pinch to zoom).
+5. The top bar shows `ROOM placed/capacity · floor %`. Placement stops at the slot cap (8 at start) or at 65% floor.
+6. Two players (Test → Clients and Servers → 2): each has their own plot and cannot edit the other's.
+
 ## F3 roll + inventory (Studio QA)
 
 Profiles are **ephemeral test data until F6**: nothing is saved, and the HUD shows "TEST PROFILE · NOT SAVED". In Studio, a profile starts with `debug.studioEphemeralStartCoins` (3100, one full pity window); live servers use `currency.startCoins` (ADR-0007).
