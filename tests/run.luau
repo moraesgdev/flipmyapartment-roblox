@@ -309,6 +309,10 @@ require("./visual")(test, expect)
 
 require("./roll")(test, expect)
 
+-- Blender meshes (ADR-0008) ---------------------------------------------------
+
+require("./meshes")(test, expect)
+
 -- Rojo mapping ---------------------------------------------------------------
 
 test("default.project.json maps shared/server/client to the documented services", function()
