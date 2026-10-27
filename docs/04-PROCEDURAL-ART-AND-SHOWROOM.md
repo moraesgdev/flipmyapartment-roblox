@@ -10,9 +10,9 @@
 
 ## 2. Scale and geometry conventions
 
-The source measurements are meters, converted into Roblox studs with a single `studsPerMeter` (4.5 since ADR-0009; models are authored at 3 and scaled at build time). Common reference dimensions:
+The source measurements are meters, converted into Roblox studs with a single `studsPerMeter` (5.5 since ADR-0009; models are authored at 3 and scaled at build time). Common reference dimensions:
 
-| Category | Nominal size in meters (W × D × H) | Studs at the original scale 3 (×1.5 at 4.5, ADR-0009) |
+| Category | Nominal size in meters (W × D × H) | Studs at the original scale 3 (×1.833 at 5.5, ADR-0009) |
 |---|---|---|
 | Sofa | 2.20 × 0.90 × 0.85 | 6.60 × 2.70 × 2.55 |
 | Bed | 2.00 × 1.60 × 0.75 | 6.00 × 4.80 × 2.25 |

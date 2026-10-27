@@ -1,4 +1,4 @@
-# ADR-0009 — Game scale 4.5 studs per meter, authored at 3
+# ADR-0009 — Game scale 5.5 studs per meter, authored at 3
 
 - **Status:** Accepted (owner request, 2026-10-26)
 - **Date:** 2026-10-26
@@ -10,10 +10,10 @@ After the mesh showroom review, the owner found the furniture too small next to 
 
 ## Decision
 
-- `GameConfig.placement.studsPerMeter = 4.5` (×1.5). Example: the sofa becomes 9.9 × 4.05 × 3.83 studs and the bed 9 × 7.2 × 3.38.
+- `GameConfig.placement.studsPerMeter = 5.5` (×1.833). First raised to 4.5; after a second review the owner asked for more room for future sitting/lying NPC and visitor animations. At 5.5 the sofa is 12.1 studs wide with a ~2.3-stud seat (just above the ~2-stud R15 leg); 6+ would leave avatars' feet dangling. The bed becomes 11 × 8.8 studs.
 - Everything is **authored at 3 studs/m** (`Primitives.AUTHORED_STUDS_PER_METER`, mirrored in `tools/blender/fma/lib.py`). `kit.finish()` uniformly scales the built model by `studsPerMeter / 3` about its floor-contact origin before the rarity aura is added. The imported meshes therefore need no re-export or re-import; the game scale is a config value.
-- Apartment tiers scale by the same ×1.5 (45×36, 63×45, 81×54 studs; grid-aligned), so the occupancy ratios of `docs/02` §4 keep the same balance. Unlock costs are unchanged.
-- The showroom spacing goes 14 → 20, the origin moves to z = −26 and the labels grow to 9 × 2.8 studs.
+- Apartment tiers scale by the same factor (55×44, 77×55, 99×66 studs; grid-aligned), so the occupancy ratios of `docs/02` §4 keep the same balance. Unlock costs are unchanged.
+- The showroom spacing goes 14 → 24, the origin moves to z = −30 and the labels grow to 10 × 3.2 studs.
 
 ## Consequences
 
@@ -23,4 +23,4 @@ After the mesh showroom review, the owner found the furniture too small next to 
 
 ## Verification
 
-`lune run tests/run.luau`: all tests pass at 4.5. A new test fixes the mesh sofa width at 6.6 × 1.5 studs. The inspector validates every item against the scaled nominal sizes. Studio look: owner check pending.
+`lune run tests/run.luau`: all tests pass at 5.5. A test fixes the mesh sofa width at 6.6 × scale factor. The inspector validates every item against the scaled nominal sizes. Studio look: owner check pending.
