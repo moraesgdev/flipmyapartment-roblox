@@ -20,6 +20,20 @@ Strings.PITY_HIT = "PITY GUARANTEE"
 Strings.ODDS_TITLE = "DROP ODDS"
 Strings.EMPTY_INVENTORY = "Roll to get your first piece of furniture."
 Strings.NO_RESPONSE = "No response from the server. Syncing..."
+Strings.ROOM = "ROOM"
+Strings.PLACE = "PLACE"
+Strings.ROTATE = "ROTATE"
+Strings.CANCEL = "CANCEL"
+Strings.MOVE = "MOVE"
+Strings.STORE = "STORE"
+Strings.CLOSE = "CLOSE"
+Strings.SPOT_OK = "Good spot - tap PLACE"
+Strings.PLACING_HINT = "Click to place · R rotate · Esc cancel"
+Strings.SELECTED_HINT = "Move it or store it in your inventory"
+
+function Strings.roomInfo(placed: number, capacity: number, ratio: number): string
+	return `ROOM {placed}/{capacity} · {math.floor(ratio * 100 + 0.5)}% FLOOR`
+end
 
 function Strings.cost(amount: number): string
 	return `{amount} coins`
@@ -50,6 +64,10 @@ local RESULT_MESSAGES: { [string]: string } = {
 	INVENTORY_FULL = "Inventory is full.",
 	STALE_STATE = "State refreshed. Try again.",
 	DUPLICATE_REQUEST = "Already processed.",
+	NOT_OWNER = "That item is not available.",
+	INVALID_POSITION = "Can't place it here.",
+	OCCUPIED = "Something is already there.",
+	CAP_REACHED = "All placement slots are in use.",
 	SERVER_ERROR = "Something went wrong. Nothing was charged.",
 }
 

@@ -14,7 +14,10 @@ local App = script.Parent:WaitForChild("App")
 local UI = script.Parent:WaitForChild("UI")
 local ClientNet = require(App:WaitForChild("ClientNet"))
 local ClientState = require(App:WaitForChild("ClientState"))
-local RollController = require(script.Parent:WaitForChild("Controllers"):WaitForChild("RollController"))
+local Controllers = script.Parent:WaitForChild("Controllers")
+local CameraController = require(Controllers:WaitForChild("CameraController"))
+local PlacementController = require(Controllers:WaitForChild("PlacementController"))
+local RollController = require(Controllers:WaitForChild("RollController"))
 local Hud = require(UI:WaitForChild("Hud"))
 local InventoryPanel = require(UI:WaitForChild("InventoryPanel"))
 local OddsPanel = require(UI:WaitForChild("OddsPanel"))
@@ -60,12 +63,18 @@ if Workspace.CurrentCamera then
 end
 
 local state = ClientState.new()
+local net = ClientNet.new(state)
+local hud = Hud.new(root)
+local inventory = InventoryPanel.new(root)
+local toast = Toast.new(root)
 RollController.start({
 	state = state,
-	hud = Hud.new(root),
-	inventory = InventoryPanel.new(root),
+	hud = hud,
+	inventory = inventory,
 	odds = OddsPanel.new(root),
 	reveal = RevealPanel.new(root),
-	toast = Toast.new(root),
-	net = ClientNet.new(state),
+	toast = toast,
+	net = net,
 })
+PlacementController.start({ state = state, net = net, inventory = inventory, toast = toast, root = root })
+CameraController.start(state, root, hud.roomButton)

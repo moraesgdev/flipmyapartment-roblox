@@ -17,6 +17,7 @@ export type Hud = {
 	rollButton: TextButton,
 	oddsButton: TextButton,
 	inventoryButton: TextButton,
+	roomButton: TextButton,
 	render: (snapshot: Types.ClientSnapshot?, rollState: RollState, cooldownRemaining: number) -> (),
 }
 
@@ -35,7 +36,7 @@ function Hud.new(root: Instance): Hud
 	topBar.BackgroundTransparency = 1
 	topBar.AnchorPoint = Vector2.new(0.5, 0)
 	topBar.Position = UDim2.new(0.5, 0, 0, 12)
-	topBar.Size = UDim2.fromOffset(460, 48)
+	topBar.Size = UDim2.fromOffset(720, 48)
 	topBar.Parent = root
 	local layout = Instance.new("UIListLayout")
 	layout.FillDirection = Enum.FillDirection.Horizontal
@@ -91,6 +92,17 @@ function Hud.new(root: Instance): Hud
 	Theme.gradient(pityFill, Theme.rarityColor("Epic"), Theme.rarityColor("Legendary"))
 	pityFill.Parent = pityTrack
 
+	local roomPill = pill("Room", topBar, 240)
+	local roomLabel = Theme.label(
+		"Label",
+		roomPill,
+		"",
+		Theme.FONT_BOLD,
+		Theme.TEXT,
+		UDim2.new(1, -24, 0, 22),
+		UDim2.fromOffset(12, 13)
+	)
+
 	local badge = Theme.label(
 		"TestBadge",
 		root,
@@ -108,7 +120,7 @@ function Hud.new(root: Instance): Hud
 	actions.BackgroundTransparency = 1
 	actions.AnchorPoint = Vector2.new(0.5, 1)
 	actions.Position = UDim2.new(0.5, 0, 1, -18)
-	actions.Size = UDim2.fromOffset(440, 84)
+	actions.Size = UDim2.fromOffset(560, 84)
 	actions.Parent = root
 	local actionLayout = Instance.new("UIListLayout")
 	actionLayout.FillDirection = Enum.FillDirection.Horizontal
@@ -155,10 +167,14 @@ function Hud.new(root: Instance): Hud
 	local oddsButton = Theme.button("Odds", actions, Strings.ODDS, UDim2.fromOffset(84, 64))
 	oddsButton.LayoutOrder = 3
 
+	local roomButton = Theme.button("Room", actions, Strings.ROOM, UDim2.fromOffset(84, 64))
+	roomButton.LayoutOrder = 4
+
 	local hud = {} :: Hud
 	hud.rollButton = rollButton
 	hud.oddsButton = oddsButton
 	hud.inventoryButton = inventoryButton
+	hud.roomButton = roomButton
 
 	function hud.render(snapshot, rollState, cooldownRemaining)
 		if snapshot then
@@ -167,6 +183,8 @@ function Hud.new(root: Instance): Hud
 			local threshold = GameConfig.rarity.pityThreshold
 			pityFill.Size = UDim2.fromScale(snapshot.pityNonEpicStreak / (threshold - 1), 1)
 			badge.Visible = snapshot.ephemeral
+			local apartment = snapshot.apartment
+			roomLabel.Text = Strings.roomInfo(#snapshot.placed, apartment.placementCapacity, apartment.occupancyRatio)
 		end
 
 		local active = rollState == "READY"

@@ -16,20 +16,24 @@ export type InventoryPanel = {
 	frame: Frame,
 	toggle: () -> (),
 	render: (snapshot: Types.ClientSnapshot?) -> (),
+	-- Fires with the item uid when a card is tapped (starts placement).
+	onSelect: (listener: (uid: string) -> ()) -> (),
 }
 
 local CARD_HEIGHT = 74
 
 local InventoryPanel = {}
 
-local function makeCard(parent: Instance, item: Types.InventoryItem): Frame?
+local function makeCard(parent: Instance, item: Types.InventoryItem): TextButton?
 	local definition = FurnitureCatalog.get(item.catalogId)
 	if definition == nil then
 		return nil
 	end
 	local rarityColor = Theme.rarityColor(definition.rarity)
-	local card = Instance.new("Frame")
+	local card = Instance.new("TextButton")
 	card.Name = item.uid
+	card.Text = ""
+	card.AutoButtonColor = true
 	card.BackgroundColor3 = Theme.PANEL_LIGHT
 	card.BorderSizePixel = 0
 	card.Size = UDim2.new(1, -8, 0, CARD_HEIGHT)
@@ -134,9 +138,14 @@ function InventoryPanel.new(root: Instance): InventoryPanel
 	empty.TextWrapped = true
 
 	-- Incremental: one card per uid; only new items create instances.
-	local cards: { [string]: Frame } = {}
+	local cards: { [string]: TextButton } = {}
+	local selectListeners: { (uid: string) -> () } = {}
 	local panel = {} :: InventoryPanel
 	panel.frame = frame
+
+	function panel.onSelect(listener)
+		table.insert(selectListeners, listener)
+	end
 
 	function panel.toggle()
 		frame.Visible = not frame.Visible
@@ -152,10 +161,16 @@ function InventoryPanel.new(root: Instance): InventoryPanel
 		local total = #snapshot.inventory
 		for index, item in snapshot.inventory do
 			present[item.uid] = true
-			local card: Frame? = cards[item.uid]
+			local card: TextButton? = cards[item.uid]
 			if card == nil then
 				card = makeCard(list, item)
 				if card then
+					local uid = item.uid
+					card.Activated:Connect(function()
+						for _, listener in selectListeners do
+							task.spawn(listener, uid)
+						end
+					end)
 					cards[item.uid] = card
 				end
 			end
