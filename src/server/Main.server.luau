@@ -1,6 +1,6 @@
 --!strict
--- Server composition root. F1 scope: validate config + catalogs and fail
--- startup loudly when invalid. No gameplay services are wired yet.
+-- Server composition root. Validates config + catalogs (fails startup loudly
+-- when invalid) and applies the scene lighting. No gameplay services yet.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -18,3 +18,7 @@ end
 print(
 	`[Boot] Data valid: config v{GameConfig.schemaVersion}, {#FurnitureCatalog.list} furniture, {#CustomerProfiles.list} customers`
 )
+
+-- Scene look (bloom, color correction, atmosphere) comes from GameConfig.
+local LightingSetup = require(Shared:WaitForChild("Visual"):WaitForChild("LightingSetup"))
+LightingSetup.apply(game:GetService("Lighting"))

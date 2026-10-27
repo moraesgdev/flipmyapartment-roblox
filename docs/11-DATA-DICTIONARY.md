@@ -97,7 +97,7 @@ No duplicated persisted `sumBaseValue` or `styleAffinity`: those are recomputed 
 | `customers.settingsById` | budgets and patience of six profiles |
 | `upgrades` | max levels and price curves |
 | `remoteLimits` | per-command security limits |
-| `visual` | palette, rarity effects, showroom spacing |
+| `visual` | style palettes; rarity language (`rarityColors`, `neonMaxPartsByRarity`, `gamerStyleNeonBonusParts`, `rarityEffects`, Legendary idle); Gamer RGB cycle; metal/glass reflectance; scene `lighting`; showroom layout (spacing, origin, floor/podium colors, podium size, label size); builder QA bounds tolerance and minimum fill. See ADR-0006 |
 | `data` | profile schema, store naming, adapter retry policy when applicable |
 | `debug` | Studio-only and diagnostic switches |
 

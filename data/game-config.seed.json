@@ -226,50 +226,68 @@
   },
   "visual": {
     "colorsByStyle": {
-      "Modern": [
-        "#263746",
-        "#D8D8D1",
-        "#A7B9C1",
-        "#C9A079"
-      ],
-      "Gamer": [
-        "#141729",
-        "#3F488B",
-        "#00C9E8",
-        "#BD6BF7"
-      ],
-      "Rustic": [
-        "#6E4931",
-        "#B0845C",
-        "#DEC8A7",
-        "#697C5E"
-      ],
-      "Minimalist": [
-        "#ECE9E1",
-        "#B9B6AC",
-        "#676D68",
-        "#C6B594"
-      ],
-      "Luxury": [
-        "#1C2630",
-        "#E7DDCA",
-        "#C7A66B",
-        "#596170"
-      ],
-      "Cozy": [
-        "#BA7354",
-        "#F1D5BA",
-        "#F5EEE4",
-        "#829A7D"
-      ]
+      "Modern": ["#263746", "#D8D8D1", "#A7B9C1", "#C9A079"],
+      "Gamer": ["#141729", "#3F488B", "#00C9E8", "#BD6BF7"],
+      "Rustic": ["#6E4931", "#B0845C", "#DEC8A7", "#697C5E"],
+      "Minimalist": ["#ECE9E1", "#B9B6AC", "#676D68", "#C6B594"],
+      "Luxury": ["#1C2630", "#E7DDCA", "#C7A66B", "#596170"],
+      "Cozy": ["#BA7354", "#F1D5BA", "#F5EEE4", "#829A7D"]
     },
-    "epicNeonMaxAccentParts": 2,
-    "legendaryParticlesPerSecondMax": 5,
-    "legendaryPointLightRangeStudsMax": 8,
-    "legendaryPointLightBrightnessMax": 0.6,
+    "rarityColors": {
+      "Common": "#C9CED6",
+      "Uncommon": "#6BD08A",
+      "Rare": "#4FA3FF",
+      "Epic": "#B26BFF",
+      "Legendary": "#FFB13B"
+    },
+    "neonMaxPartsByRarity": {
+      "Common": 0,
+      "Uncommon": 0,
+      "Rare": 0,
+      "Epic": 4,
+      "Legendary": 6
+    },
+    "gamerStyleNeonBonusParts": 3,
+    "rarityEffects": {
+      "Common": { "particlesPerSecond": 0, "lightRangeStuds": 0, "lightBrightness": 0 },
+      "Uncommon": { "particlesPerSecond": 0, "lightRangeStuds": 0, "lightBrightness": 0 },
+      "Rare": { "particlesPerSecond": 2, "lightRangeStuds": 0, "lightBrightness": 0 },
+      "Epic": { "particlesPerSecond": 4, "lightRangeStuds": 6, "lightBrightness": 0.8 },
+      "Legendary": { "particlesPerSecond": 8, "lightRangeStuds": 12, "lightBrightness": 1.2 }
+    },
     "legendaryIdleAmplitudeStudsMax": 0.15,
     "legendaryIdleHzMax": 0.3,
-    "showroomSpacingStuds": 11
+    "rgbCycleHz": 0.25,
+    "rgbUpdateHz": 15,
+    "rgbSaturation": 0.85,
+    "rgbValue": 1,
+    "metalReflectance": 0.15,
+    "glassReflectance": 0.25,
+    "lighting": {
+      "brightness": 2.2,
+      "clockTime": 14.5,
+      "environmentDiffuseScale": 1,
+      "environmentSpecularScale": 1,
+      "ambient": "#5A5F6E",
+      "outdoorAmbient": "#8A8FA0",
+      "bloomIntensity": 0.9,
+      "bloomSize": 28,
+      "bloomThreshold": 1.4,
+      "colorCorrectionContrast": 0.1,
+      "colorCorrectionSaturation": 0.15,
+      "colorCorrectionBrightness": 0.02,
+      "atmosphereDensity": 0.25,
+      "atmosphereHaze": 1
+    },
+    "showroomSpacingStuds": 14,
+    "showroomOriginStuds": [0, 0, -20],
+    "showroomFloorColor": "#2E333B",
+    "showroomPodiumColor": "#1B1F26",
+    "showroomPodiumHeightStuds": 0.35,
+    "showroomPodiumMarginStuds": 0.8,
+    "showroomLabelSizeStuds": [7, 2.2],
+    "boundsToleranceRatio": 0.1,
+    "boundsMinFillRatio": 0.6
   },
   "data": {
     "storeName": "FlipMyApartment_Player_v1",

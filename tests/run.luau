@@ -300,6 +300,10 @@ test("rejects inverted customer budget", function()
 	expectError(DataValidator.validateConfig(config), "customers.settingsById.curator budget")
 end)
 
+-- F2 visual factory ---------------------------------------------------------
+
+require("./visual")(test, expect)
+
 -- Rojo mapping ---------------------------------------------------------------
 
 test("default.project.json maps shared/server/client to the documented services", function()
@@ -309,6 +313,14 @@ test("default.project.json maps shared/server/client to the documented services"
 	expect(tree.ReplicatedStorage.Shared["$path"] == "src/shared", "shared")
 	expect(tree.ServerScriptService.GameServer["$path"] == "src/server", "server")
 	expect(tree.StarterPlayer.StarterPlayerScripts.GameClient["$path"] == "src/client", "client")
+end)
+
+test("only showroom.project.json enables the Studio showroom preview", function()
+	local main = readJson("default.project.json")
+	local mainAttributes = main.tree.Workspace and main.tree.Workspace["$attributes"]
+	expect(mainAttributes == nil or mainAttributes.ShowroomPreview == nil, "default project must not enable showroom")
+	local showroom = readJson("showroom.project.json")
+	expect(showroom.tree.Workspace["$attributes"].ShowroomPreview == true, "showroom project must enable showroom")
 end)
 
 print(`\n{passed} passed, {failed} failed`)
