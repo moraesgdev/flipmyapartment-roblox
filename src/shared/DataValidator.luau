@@ -337,6 +337,19 @@ function DataValidator.validateConfig(config: GameConfig): { string }
 		"data.storeName and developerTestStoreName must differ"
 	)
 	check(not config.debug.showroomEnabled, "debug.showroomEnabled must be false in committed config")
+	check(
+		isPositiveInteger(config.remoteLimits.requestIdCacheSize),
+		"remoteLimits.requestIdCacheSize must be a positive integer"
+	)
+	check(
+		isPositiveInteger(config.remoteLimits.maxRequestIdLength),
+		"remoteLimits.maxRequestIdLength must be a positive integer"
+	)
+	local studioCoins = config.debug.studioEphemeralStartCoins
+	check(
+		isNonNegativeInteger(studioCoins) and studioCoins >= currency.startCoins and studioCoins <= currency.maxCoins,
+		"debug.studioEphemeralStartCoins must be an integer between startCoins and maxCoins"
+	)
 
 	return errors
 end

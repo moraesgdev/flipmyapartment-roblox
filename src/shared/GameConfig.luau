@@ -141,6 +141,11 @@ export type GameConfig = {
 		maxStringLength: number,
 		maxRequestIdLength: number,
 		burstMultiplier: number,
+		syncPerSecond: number,
+		-- Per-player bounded memory of processed requestIds (replay defense).
+		requestIdCacheSize: number,
+		-- Client stops waiting for an ack after this; it then SYNCs, never resends.
+		clientAckTimeoutSeconds: number,
 	},
 	visual: {
 		colorsByStyle: { [Style]: { string } },
@@ -184,6 +189,9 @@ export type GameConfig = {
 		showroomEnabled: boolean,
 		serverDebugLog: boolean,
 		mockDataStoreInStudio: boolean,
+		-- Studio-only, pre-F6 ephemeral profiles: enough coins for one full pity
+		-- window (50 rolls) during manual QA. Never applies outside Studio.
+		studioEphemeralStartCoins: number,
 	},
 }
 
@@ -229,9 +237,9 @@ local config: GameConfig = {
 		randomUnitEpsilon = 1e-09,
 	},
 	rolling = {
-		baseCooldownSeconds = 3.0,
-		cooldownReductionPerSpeedLevelSeconds = 0.2,
-		minCooldownSeconds = 0.8,
+		baseCooldownSeconds = 1.5,
+		cooldownReductionPerSpeedLevelSeconds = 0.1,
+		minCooldownSeconds = 0.5,
 		maxRollsPerAutoLoop = 1,
 	},
 	furnitureBaseValues = {
@@ -344,6 +352,9 @@ local config: GameConfig = {
 		maxStringLength = 80,
 		maxRequestIdLength = 48,
 		burstMultiplier = 1.0,
+		syncPerSecond = 1,
+		requestIdCacheSize = 64,
+		clientAckTimeoutSeconds = 8,
 	},
 	visual = {
 		colorsByStyle = {
@@ -422,6 +433,7 @@ local config: GameConfig = {
 		showroomEnabled = false,
 		serverDebugLog = false,
 		mockDataStoreInStudio = true,
+		studioEphemeralStartCoins = 3100,
 	},
 }
 

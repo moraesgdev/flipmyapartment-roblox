@@ -33,9 +33,9 @@
     "randomUnitEpsilon": 1e-09
   },
   "rolling": {
-    "baseCooldownSeconds": 3.0,
-    "cooldownReductionPerSpeedLevelSeconds": 0.2,
-    "minCooldownSeconds": 0.8,
+    "baseCooldownSeconds": 1.5,
+    "cooldownReductionPerSpeedLevelSeconds": 0.1,
+    "minCooldownSeconds": 0.5,
     "maxRollsPerAutoLoop": 1
   },
   "furnitureBaseValues": {
@@ -222,7 +222,10 @@
     "autoRollTogglePerSecond": 1,
     "maxStringLength": 80,
     "maxRequestIdLength": 48,
-    "burstMultiplier": 1.0
+    "burstMultiplier": 1.0,
+    "syncPerSecond": 1,
+    "requestIdCacheSize": 64,
+    "clientAckTimeoutSeconds": 8
   },
   "visual": {
     "colorsByStyle": {
@@ -300,6 +303,7 @@
   "debug": {
     "showroomEnabled": false,
     "serverDebugLog": false,
-    "mockDataStoreInStudio": true
+    "mockDataStoreInStudio": true,
+    "studioEphemeralStartCoins": 3100
   }
 }

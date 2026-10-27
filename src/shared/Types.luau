@@ -42,6 +42,8 @@ export type CommandName =
 	| "BUY_UPGRADE"
 	| "BUY_APARTMENT_TIER"
 	| "SET_AUTO_ROLL"
+	-- Read-only state fetch (ADR-0007): never mutates, rate-limited.
+	| "SYNC"
 
 -- Catalog -------------------------------------------------------------------
 
@@ -175,12 +177,57 @@ export type PlacePayload = {
 	quarterTurns: QuarterTurns,
 }
 
+-- Full sanitized player state (join, SYNC, STALE_STATE). Never contains
+-- session internals, RNG state or other players' data.
+export type ClientSnapshot = {
+	revision: number,
+	coins: number,
+	inventory: { InventoryItem },
+	inventoryCap: number,
+	pityNonEpicStreak: number,
+	-- Rolls until Epic+ is guaranteed, counting the guaranteed roll itself.
+	epicGuaranteeIn: number,
+	luckLevel: number,
+	rollCost: number,
+	rollCooldownSeconds: number,
+	cooldownRemaining: number,
+	-- True while profiles are pre-F6 test data that is not saved.
+	ephemeral: boolean,
+}
+
+-- Small post-command state; the full snapshot is only sent when needed.
+export type StateSummary = {
+	revision: number,
+	coins: number,
+	inventoryCount: number,
+	pityNonEpicStreak: number,
+	epicGuaranteeIn: number,
+	cooldownRemaining: number,
+}
+
+export type RollResult = {
+	item: InventoryItem,
+	rarity: Rarity,
+	pityApplied: boolean,
+}
+
 export type ServerAck = {
+	kind: "ack",
 	requestId: string,
+	command: string,
 	ok: boolean,
 	code: ResultCode,
 	stateRevision: number,
-	snapshot: { [string]: unknown }?,
+	summary: StateSummary?,
+	snapshot: ClientSnapshot?,
+	roll: RollResult?,
 }
+
+export type ServerPush = {
+	kind: "snapshot",
+	snapshot: ClientSnapshot,
+}
+
+export type ServerMessage = ServerAck | ServerPush
 
 return nil
