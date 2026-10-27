@@ -14,6 +14,7 @@ local DataService = Loader.load("src/server/Services/DataService")
 local RollService = Loader.load("src/server/Services/RollService")
 local ApartmentService = Loader.load("src/server/Services/ApartmentService")
 local CustomerService = Loader.load("src/server/Services/CustomerService")
+local UpgradeService = Loader.load("src/server/Services/UpgradeService")
 local CommandRouter = Loader.load("src/server/Network/CommandRouter")
 local ProtocolValidator = Loader.load("src/server/Network/ProtocolValidator")
 
@@ -55,6 +56,7 @@ local function world(options: { coins: number?, seed: number?, rng: any?, newUid
 				return "id"
 			end,
 		}),
+		upgrades = UpgradeService.new({ data = data, roll = roll, clock = clock }),
 		clock = clock,
 	})
 	return {
@@ -367,6 +369,8 @@ return function(test: Test, expect: Expect)
 			"ephemeral",
 			"placed",
 			"apartment",
+			"upgrades",
+			"autoRollEnabled",
 		}
 		local count = 0
 		for key in reply.snapshot do
@@ -448,11 +452,11 @@ return function(test: Test, expect: Expect)
 		expect(#session.data.inventory == 0, "no roll on stale revision")
 	end)
 
-	test("router: no session -> PROFILE_NOT_READY; later-phase command -> INVALID_PAYLOAD", function()
+	test("router: no session -> PROFILE_NOT_READY; unknown upgrade id -> INVALID_PAYLOAD", function()
 		local w = world()
 		expect(w.router.handle(42, packet("p-1", "ROLL", 0)).code == "PROFILE_NOT_READY", "no session")
 		local session = w.data.load(1)
-		local reply = w.router.handle(1, packet("p-2", "BUY_UPGRADE", 0, { upgradeId = "luck" }))
+		local reply = w.router.handle(1, packet("p-2", "BUY_UPGRADE", 0, { upgradeId = "infiniteMoney" }))
 		expect(reply.code == "INVALID_PAYLOAD" and session.data.revision == 0, reply.code)
 	end)
 

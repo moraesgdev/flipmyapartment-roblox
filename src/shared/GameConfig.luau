@@ -355,7 +355,7 @@ local config: GameConfig = {
 	},
 	upgrades = {
 		luck = { maxLevel = 15, baseCost = 650, costMultiplier = 1.55 },
-		rollSpeed = { maxLevel = 11, baseCost = 450, costMultiplier = 1.45 },
+		rollSpeed = { maxLevel = 10, baseCost = 450, costMultiplier = 1.45 },
 		autoRoll = { unlockCost = 2600, maxLevel = 1 },
 		placementSlots = { maxLevel = 8, slotsPerLevel = 2, baseCost = 720, costMultiplier = 1.6 },
 	},

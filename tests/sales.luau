@@ -13,6 +13,7 @@ local DataService = Loader.load("src/server/Services/DataService")
 local RollService = Loader.load("src/server/Services/RollService")
 local ApartmentService = Loader.load("src/server/Services/ApartmentService")
 local CustomerService = Loader.load("src/server/Services/CustomerService")
+local UpgradeService = Loader.load("src/server/Services/UpgradeService")
 local CommandRouter = Loader.load("src/server/Network/CommandRouter")
 
 type Test = (name: string, body: () -> ()) -> ()
@@ -69,6 +70,7 @@ local function world()
 		roll = roll,
 		apartment = apartment,
 		customers = customers,
+		upgrades = UpgradeService.new({ data = data, roll = roll, clock = clock }),
 		clock = clock,
 	})
 	return {

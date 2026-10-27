@@ -72,6 +72,8 @@ function StateProjection.snapshot(session: DataService.Session, now: number, off
 		cooldownRemaining = cooldownRemaining(session, now),
 		ephemeral = session.ephemeral,
 		placed = placed,
+		upgrades = table.clone(data.upgrades),
+		autoRollEnabled = session.autoRollEnabled,
 		apartment = StateProjection.apartment(session),
 		offer = offer,
 	}

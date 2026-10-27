@@ -19,6 +19,7 @@ export type Hud = {
 	inventoryButton: TextButton,
 	roomButton: TextButton,
 	sellButton: TextButton,
+	upgradesButton: TextButton,
 	render: (snapshot: Types.ClientSnapshot?, rollState: RollState, cooldownRemaining: number) -> (),
 }
 
@@ -123,7 +124,7 @@ function Hud.new(root: Instance): Hud
 	actions.BackgroundTransparency = 1
 	actions.AnchorPoint = Vector2.new(0.5, 1)
 	actions.Position = UDim2.new(0.5, 0, 1, -18)
-	actions.Size = UDim2.fromOffset(680, 84)
+	actions.Size = UDim2.fromOffset(800, 84)
 	actions.Parent = root
 	local actionLayout = Instance.new("UIListLayout")
 	actionLayout.FillDirection = Enum.FillDirection.Horizontal
@@ -177,12 +178,16 @@ function Hud.new(root: Instance): Hud
 	sellButton.LayoutOrder = 5
 	sellButton.BackgroundColor3 = Theme.MONEY
 
+	local upgradesButton = Theme.button("Upgrades", actions, Strings.UPGRADES, UDim2.fromOffset(104, 64))
+	upgradesButton.LayoutOrder = 6
+
 	local hud = {} :: Hud
 	hud.rollButton = rollButton
 	hud.oddsButton = oddsButton
 	hud.inventoryButton = inventoryButton
 	hud.roomButton = roomButton
 	hud.sellButton = sellButton
+	hud.upgradesButton = upgradesButton
 
 	function hud.render(snapshot, rollState, cooldownRemaining)
 		if snapshot then

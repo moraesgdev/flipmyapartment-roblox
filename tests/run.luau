@@ -321,6 +321,10 @@ require("./placement")(test, expect)
 
 require("./sales")(test, expect)
 
+-- F6 upgrades ------------------------------------------------------------------
+
+require("./upgrades")(test, expect)
+
 -- Rojo mapping ---------------------------------------------------------------
 
 test("default.project.json maps shared/server/client to the documented services", function()

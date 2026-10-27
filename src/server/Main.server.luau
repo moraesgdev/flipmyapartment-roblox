@@ -34,6 +34,7 @@ local DataService = require(Services:WaitForChild("DataService"))
 local RollService = require(Services:WaitForChild("RollService"))
 local ApartmentService = require(Services:WaitForChild("ApartmentService"))
 local CustomerService = require(Services:WaitForChild("CustomerService"))
+local UpgradeService = require(Services:WaitForChild("UpgradeService"))
 local ApartmentWorld = require(script.Parent:WaitForChild("World"):WaitForChild("ApartmentWorld"))
 local BuyerNpcs = require(script.Parent:WaitForChild("World"):WaitForChild("BuyerNpcs"))
 local CommandRouter = require(Network:WaitForChild("CommandRouter"))
@@ -87,11 +88,13 @@ local customers = CustomerService.new({
 		pushSnapshot(userId)
 	end,
 })
+local upgrades = UpgradeService.new({ data = data, roll = roll, clock = os.clock })
 local router = CommandRouter.new({
 	data = data,
 	roll = roll,
 	apartment = apartment,
 	customers = customers,
+	upgrades = upgrades,
 	clock = os.clock,
 	log = log,
 })
@@ -105,7 +108,7 @@ local serverMessage = RemoteGateway.start({
 	log = log,
 })
 
-print("[Boot] Gameplay services ready (F5: roll, placement, buyers and sales; EPHEMERAL profiles)")
+print("[Boot] Gameplay services ready (F6: roll, placement, buyers, sales and upgrades; EPHEMERAL profiles)")
 
 pushSnapshot = function(userId: number)
 	local player = Players:GetPlayerByUserId(userId)
@@ -114,6 +117,21 @@ pushSnapshot = function(userId: number)
 		serverMessage:FireClient(player, push)
 	end
 end
+
+-- Auto-roll: server-driven rolls for opted-in players (stops itself when
+-- broke or full). Each attempt pushes a snapshot so the HUD stays exact.
+local AUTO_ROLL_TICK_SECONDS = 0.1
+task.spawn(function()
+	while true do
+		task.wait(AUTO_ROLL_TICK_SECONDS)
+		for _, player in Players:GetPlayers() do
+			local session = data.get(player.UserId)
+			if session and upgrades.autoRollTick(session) then
+				pushSnapshot(player.UserId)
+			end
+		end
+	end
+end)
 
 -- Buyer avatars mirror offers; friends are fetched once per join.
 local npcs = BuyerNpcs.new({

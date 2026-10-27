@@ -198,7 +198,7 @@
       "costMultiplier": 1.55
     },
     "rollSpeed": {
-      "maxLevel": 11,
+      "maxLevel": 10,
       "baseCost": 450,
       "costMultiplier": 1.45
     },

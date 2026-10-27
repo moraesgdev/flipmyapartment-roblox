@@ -225,6 +225,9 @@ export type ClientSnapshot = {
 	-- True while profiles are pre-F6 test data that is not saved.
 	ephemeral: boolean,
 	placed: { PlacedItem },
+	-- Levels only; prices are recomputed client-side from UpgradeMath.
+	upgrades: UpgradeLevels,
+	autoRollEnabled: boolean,
 	apartment: ApartmentView,
 	offer: OfferView?,
 }

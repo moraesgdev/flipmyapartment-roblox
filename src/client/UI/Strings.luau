@@ -67,7 +67,7 @@ local RESULT_MESSAGES: { [string]: string } = {
 	NOT_OWNER = "That item is not available.",
 	INVALID_POSITION = "Can't place it here.",
 	OCCUPIED = "Something is already there.",
-	CAP_REACHED = "All placement slots are in use.",
+	CAP_REACHED = "Maxed out, or all furniture slots are in use.",
 	LISTING_NOT_READY = "Place furniture first (and keep the room under the occupancy cap).",
 	OFFER_EXPIRED = "That offer expired.",
 	INVALID_AMOUNT = "The buyer won't consider that amount.",
@@ -84,6 +84,33 @@ Strings.MAGNATE = "THE MAGNATE"
 Strings.COUNTER_REJECTED = "Counter rejected. The buyer is losing patience."
 
 Strings.OFFER_TITLE = "OFFER"
+Strings.UPGRADES = "UPGRADES"
+Strings.UPGRADES_TITLE = "Upgrades"
+Strings.BIGGER_PLACE = "Bigger place"
+Strings.OWNED = "Owned"
+Strings.MAXED = "MAX"
+Strings.AUTO_ON = "ON"
+Strings.AUTO_OFF = "OFF"
+Strings.UPGRADED = "Upgraded!"
+
+local UPGRADE_NAMES: { [string]: string } = {
+	luck = "Luck",
+	rollSpeed = "Roll speed",
+	placementSlots = "Furniture slots",
+	autoRoll = "Auto-roll",
+}
+
+function Strings.upgradeName(id: Types.UpgradeId): string
+	return UPGRADE_NAMES[id] or id
+end
+
+function Strings.upgradeLevel(level: number, maxLevel: number): string
+	return `Level {level} / {maxLevel}`
+end
+
+function Strings.tierLevel(tier: number): string
+	return `Size {tier}`
+end
 Strings.NEGOTIATE = "Negotiate"
 
 function Strings.money(amount: number): string

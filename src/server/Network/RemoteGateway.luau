@@ -28,7 +28,8 @@ export type RemoteGatewayDeps = {
 }
 
 -- Commands whose success changes the visible apartment.
-local WORLD_COMMANDS: { [string]: boolean } = { PLACE = true, REMOVE = true, ACCEPT = true, COUNTER = true }
+local WORLD_COMMANDS: { [string]: boolean } =
+	{ PLACE = true, REMOVE = true, ACCEPT = true, COUNTER = true, BUY_APARTMENT_TIER = true }
 
 local RemoteGateway = {}
 

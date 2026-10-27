@@ -113,6 +113,12 @@ function DataValidator.validateConfig(config: GameConfig): { string }
 			<= rolling.minCooldownSeconds + FLOAT_TOLERANCE,
 		"rollSpeed max level must reach rolling.minCooldownSeconds"
 	)
+	check(
+		rolling.baseCooldownSeconds
+				- (config.upgrades.rollSpeed.maxLevel - 1) * rolling.cooldownReductionPerSpeedLevelSeconds
+			> rolling.minCooldownSeconds + FLOAT_TOLERANCE,
+		"rollSpeed max level must not sell levels past rolling.minCooldownSeconds"
+	)
 
 	-- base values
 	for id, value in config.furnitureBaseValues do

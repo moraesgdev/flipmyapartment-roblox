@@ -19,6 +19,7 @@ local Types = require(Shared:WaitForChild("Types"))
 local Services = script.Parent.Parent:WaitForChild("Services")
 local ApartmentService = require(Services:WaitForChild("ApartmentService"))
 local CustomerService = require(Services:WaitForChild("CustomerService"))
+local UpgradeService = require(Services:WaitForChild("UpgradeService"))
 local DataService = require(Services:WaitForChild("DataService"))
 local RollService = require(Services:WaitForChild("RollService"))
 local ProtocolValidator = require(script.Parent:WaitForChild("ProtocolValidator"))
@@ -35,6 +36,7 @@ export type CommandRouterDeps = {
 	roll: RollService.RollService,
 	apartment: ApartmentService.ApartmentService,
 	customers: CustomerService.CustomerService,
+	upgrades: UpgradeService.UpgradeService,
 	clock: () -> number,
 	log: ((message: string) -> ())?,
 }
@@ -140,6 +142,24 @@ function CommandRouter.new(deps: CommandRouterDeps): CommandRouter
 			end
 			local message = ack(command.requestId, command.command, code, session)
 			message.sale = receipt
+			message.snapshot = snapshot(session)
+			return message
+		end
+
+		if
+			command.command == "BUY_UPGRADE"
+			or command.command == "BUY_APARTMENT_TIER"
+			or command.command == "SET_AUTO_ROLL"
+		then
+			local code: ResultCode
+			if command.command == "BUY_UPGRADE" then
+				code = deps.upgrades.tryBuyUpgrade(session, command.payload)
+			elseif command.command == "BUY_APARTMENT_TIER" then
+				code = deps.upgrades.tryBuyTier(session, command.payload)
+			else
+				code = deps.upgrades.trySetAutoRoll(session, command.payload)
+			end
+			local message = ack(command.requestId, command.command, code, session)
 			message.snapshot = snapshot(session)
 			return message
 		end
