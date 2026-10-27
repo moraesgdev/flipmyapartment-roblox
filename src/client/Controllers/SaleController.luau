@@ -118,20 +118,23 @@ function SaleController.start(deps: SaleDeps)
 	acceptButton.Activated:Connect(function()
 		local offer = current()
 		if offer then
-			deps.net.send("ACCEPT", { offerId = offer.offerId })
+			local payload: { [string]: unknown } = { offerId = offer.offerId }
+			deps.net.send("ACCEPT", payload)
 		end
 	end)
 	declineButton.Activated:Connect(function()
 		local offer = current()
 		if offer then
-			deps.net.send("DECLINE", { offerId = offer.offerId })
+			local payload: { [string]: unknown } = { offerId = offer.offerId }
+			deps.net.send("DECLINE", payload)
 		end
 	end)
 	for index, counterButton in counterButtons do
 		counterButton.Activated:Connect(function()
 			local offer = current()
 			if offer then
-				deps.net.send("COUNTER", { offerId = offer.offerId, amount = counterAmounts[index] })
+				local payload: { [string]: unknown } = { offerId = offer.offerId, amount = counterAmounts[index] }
+				deps.net.send("COUNTER", payload)
 			end
 		end)
 	end
