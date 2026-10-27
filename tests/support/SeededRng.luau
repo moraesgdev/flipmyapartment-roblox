@@ -10,7 +10,9 @@ export type Rng = {
 }
 
 function SeededRng.new(seed: number): Rng
-	local state = bit32.band(seed, 0xFFFFFFFF)
+	-- Scramble the seed (Knuth multiplicative hash) so neighboring seeds do not
+	-- start with near-identical outputs (xorshift diffuses small seeds slowly).
+	local state = bit32.band(seed * 2654435761, 0xFFFFFFFF)
 	if state == 0 then
 		state = 0x9E3779B9
 	end
@@ -19,6 +21,9 @@ function SeededRng.new(seed: number): Rng
 		state = bit32.bxor(state, bit32.rshift(state, 17))
 		state = bit32.bxor(state, bit32.lshift(state, 5))
 		return state
+	end
+	for _ = 1, 8 do
+		nextU32()
 	end
 	return {
 		nextNumber = function()
