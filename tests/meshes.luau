@@ -106,6 +106,13 @@ return function(test: Test, expect: Expect)
 		FurnitureFactory.setMeshLibrary(library)
 	end)
 
+	test("mesh build: furniture is scaled to the game scale (studsPerMeter)", function()
+		local definition = FurnitureCatalog.get("modern_sofa")
+		local report = ModelInspector.inspect(FurnitureFactory.build("modern_sofa"), definition)
+		local expected = 6.6 * Primitives.scaleFactor()
+		expect(math.abs(report.measured.X - expected) < 0.05, `sofa width {report.measured.X}, expected {expected}`)
+	end)
+
 	test("mesh showroom: 30 mesh items, all passing QA", function()
 		local workspace = roblox.Instance.new("Model")
 		local result = ShowroomGenerator.generate(workspace)

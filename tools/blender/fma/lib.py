@@ -23,6 +23,10 @@ REPO = Path(__file__).resolve().parents[3]
 CONFIG = json.loads((REPO / "data" / "game-config.seed.json").read_text(encoding="utf-8"))
 CATALOG = {row["id"]: row for row in json.loads((REPO / "data" / "furniture-catalog.seed.json").read_text(encoding="utf-8"))}
 
+# Must equal Primitives.AUTHORED_STUDS_PER_METER: meshes are authored at this
+# scale and the game scales them to GameConfig.placement.studsPerMeter (ADR-0009).
+AUTHORED_STUDS_PER_METER = 3.0
+
 SWATCH_INDEX = {"body": 0, "secondary": 1, "highlight": 2, "contrast": 3}
 
 # Roblox material per slot kind; preview shading approximates it.
@@ -51,7 +55,8 @@ class Kit:
         self.id = catalog_id
         self.row = CATALOG[catalog_id]
         meters = CONFIG["placement"]["dimensionMetersByCategory"][self.row["category"]]
-        scale = CONFIG["placement"]["studsPerMeter"]
+        # Authored scale (Primitives.AUTHORED_STUDS_PER_METER); the game scales at runtime.
+        scale = AUTHORED_STUDS_PER_METER
         self.W, self.D, self.H = meters[0] * scale, meters[1] * scale, meters[2] * scale
         self.palette = CONFIG["visual"]["colorsByStyle"][self.row["style"]]
         self.slots: dict[str, dict] = {}
