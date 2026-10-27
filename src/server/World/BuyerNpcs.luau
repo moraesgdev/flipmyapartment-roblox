@@ -127,8 +127,11 @@ end
 
 -- Walk/idle tracks on the server-side Animator replicate to every client.
 local function loadTracks(humanoid: Humanoid): (AnimationTrack?, AnimationTrack?)
-	local animator = humanoid:FindFirstChildOfClass("Animator")
-	if animator == nil then
+	local existing = humanoid:FindFirstChildOfClass("Animator")
+	local animator: Animator
+	if existing then
+		animator = existing
+	else
 		animator = Instance.new("Animator")
 		animator.Parent = humanoid
 	end
@@ -136,7 +139,7 @@ local function loadTracks(humanoid: Humanoid): (AnimationTrack?, AnimationTrack?
 		local animation = Instance.new("Animation")
 		animation.AnimationId = id
 		local ok, track = pcall(function()
-			return (animator :: Animator):LoadAnimation(animation)
+			return animator:LoadAnimation(animation)
 		end)
 		if not ok then
 			return nil
