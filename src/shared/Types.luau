@@ -147,6 +147,7 @@ export type ListingSnapshot = {
 	apartmentRevision: number,
 	placedUids: { string },
 	sumBaseValue: number,
+	occupancyRatio: number,
 	createdServerTime: number,
 }
 
@@ -159,6 +160,33 @@ export type Offer = {
 	expiresAt: number,
 	patienceRemaining: number,
 	state: OfferState,
+	affinity: number,
+	styleMultiplier: number,
+	occupancyFactor: number,
+}
+
+-- Client view of the current offer: no budget, no RNG state.
+export type OfferView = {
+	offerId: string,
+	buyerId: string,
+	buyerName: string,
+	preferredStyle: Style,
+	dialogue: string,
+	isMagnate: boolean,
+	amount: number,
+	expiresIn: number,
+	patienceRemaining: number,
+	affinity: number,
+	styleMultiplier: number,
+	occupancyFactor: number,
+	-- Counter cap as a ratio of the offer (the budget stays secret).
+	maxCounterRatio: number,
+}
+
+export type SaleReceipt = {
+	buyerId: string,
+	amount: number,
+	itemsSold: number,
 }
 
 -- Protocol ------------------------------------------------------------------
@@ -195,6 +223,7 @@ export type ClientSnapshot = {
 	ephemeral: boolean,
 	placed: { PlacedItem },
 	apartment: ApartmentView,
+	offer: OfferView?,
 }
 
 -- Client view of the player's apartment (render + local preview only; the
@@ -240,6 +269,7 @@ export type ServerAck = {
 	summary: StateSummary?,
 	snapshot: ClientSnapshot?,
 	roll: RollResult?,
+	sale: SaleReceipt?,
 }
 
 export type ServerPush = {

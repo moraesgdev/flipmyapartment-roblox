@@ -43,4 +43,35 @@ function EconomyService.credit(draft: PlayerProfileData, amount: number): (boole
 	return true, "OK"
 end
 
+-- Atomic sale settlement on a mutation draft: every listed UID must still be
+-- placed (otherwise STALE_STATE and nothing changes); they are consumed and
+-- `amount` is credited once. Unplaced inventory is untouched.
+function EconomyService.settleSale(draft: PlayerProfileData, listedUids: { string }, amount: number): ResultCode
+	if not isPositiveInteger(amount) then
+		return "INVALID_AMOUNT"
+	end
+	local listed: { [string]: boolean } = {}
+	for _, uid in listedUids do
+		listed[uid] = true
+	end
+	local remaining = {}
+	local consumed = 0
+	for _, item in draft.placed do
+		if listed[item.uid] then
+			consumed += 1
+		else
+			table.insert(remaining, item)
+		end
+	end
+	if consumed ~= #listedUids then
+		return "STALE_STATE"
+	end
+	draft.placed = remaining
+	local credited = EconomyService.credit(draft, amount)
+	if not credited then
+		return "INVALID_AMOUNT"
+	end
+	return "OK"
+end
+
 return table.freeze(EconomyService)

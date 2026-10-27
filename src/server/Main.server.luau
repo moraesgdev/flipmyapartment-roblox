@@ -4,6 +4,7 @@
 -- the services with explicit dependencies and opens the remote gateway.
 
 local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -32,6 +33,7 @@ local Network = script.Parent:WaitForChild("Network")
 local DataService = require(Services:WaitForChild("DataService"))
 local RollService = require(Services:WaitForChild("RollService"))
 local ApartmentService = require(Services:WaitForChild("ApartmentService"))
+local CustomerService = require(Services:WaitForChild("CustomerService"))
 local ApartmentWorld = require(script.Parent:WaitForChild("World"):WaitForChild("ApartmentWorld"))
 local CommandRouter = require(Network:WaitForChild("CommandRouter"))
 local RemoteGateway = require(Network:WaitForChild("RemoteGateway"))
@@ -71,13 +73,54 @@ local roll = RollService.new({
 	end,
 })
 local apartment = ApartmentService.new({ data = data })
-local router = CommandRouter.new({ data = data, roll = roll, apartment = apartment, clock = os.clock, log = log })
-RemoteGateway.start({
+-- Push target for server-initiated changes (buyer arrives, offer expires).
+local pushSnapshot: (userId: number) -> () = function(_userId: number) end
+local customers = CustomerService.new({
+	data = data,
+	rng = rng,
+	clock = os.clock,
+	newId = function()
+		return HttpService:GenerateGUID(false)
+	end,
+	onChanged = function(userId: number)
+		pushSnapshot(userId)
+	end,
+})
+local router = CommandRouter.new({
+	data = data,
+	roll = roll,
+	apartment = apartment,
+	customers = customers,
+	clock = os.clock,
+	log = log,
+})
+local serverMessage = RemoteGateway.start({
 	data = data,
 	apartment = apartment,
+	customers = customers,
 	world = ApartmentWorld.new(),
 	router = router,
 	log = log,
 })
 
-print("[Boot] Gameplay services ready (F4: roll, inventory, apartment placement; EPHEMERAL profiles)")
+print("[Boot] Gameplay services ready (F5: roll, placement, buyers and sales; EPHEMERAL profiles)")
+
+pushSnapshot = function(userId: number)
+	local player = Players:GetPlayerByUserId(userId)
+	local push = router.snapshotFor(userId)
+	if player and push then
+		serverMessage:FireClient(player, push)
+	end
+end
+
+-- Buyer clock: one coarse server tick for all sessions (no per-player loops).
+local TICK_SECONDS = 0.5
+task.spawn(function()
+	local last = os.clock()
+	while true do
+		task.wait(TICK_SECONDS)
+		local now = os.clock()
+		customers.tick(now - last)
+		last = now
+	end
+end)

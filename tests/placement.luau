@@ -12,6 +12,7 @@ local ProfileSchema = Loader.load("src/server/Domain/ProfileSchema")
 local DataService = Loader.load("src/server/Services/DataService")
 local RollService = Loader.load("src/server/Services/RollService")
 local ApartmentService = Loader.load("src/server/Services/ApartmentService")
+local CustomerService = Loader.load("src/server/Services/CustomerService")
 local CommandRouter = Loader.load("src/server/Network/CommandRouter")
 
 type Test = (name: string, body: () -> ()) -> ()
@@ -34,7 +35,20 @@ local function world()
 		end,
 	})
 	local apartment = ApartmentService.new({ data = data })
-	local router = CommandRouter.new({ data = data, roll = roll, apartment = apartment, clock = clock })
+	local router = CommandRouter.new({
+		data = data,
+		roll = roll,
+		apartment = apartment,
+		customers = CustomerService.new({
+			data = data,
+			rng = SeededRng.new(11),
+			clock = clock,
+			newId = function()
+				return "id"
+			end,
+		}),
+		clock = clock,
+	})
 	return { data = data, apartment = apartment, router = router }
 end
 

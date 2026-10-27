@@ -13,6 +13,7 @@ local NetworkProtocol = require(Shared:WaitForChild("NetworkProtocol"))
 
 local Services = script.Parent.Parent:WaitForChild("Services")
 local ApartmentService = require(Services:WaitForChild("ApartmentService"))
+local CustomerService = require(Services:WaitForChild("CustomerService"))
 local DataService = require(Services:WaitForChild("DataService"))
 local ApartmentWorld = require(script.Parent.Parent:WaitForChild("World"):WaitForChild("ApartmentWorld"))
 local CommandRouter = require(script.Parent:WaitForChild("CommandRouter"))
@@ -20,17 +21,18 @@ local CommandRouter = require(script.Parent:WaitForChild("CommandRouter"))
 export type RemoteGatewayDeps = {
 	data: DataService.DataService,
 	apartment: ApartmentService.ApartmentService,
+	customers: CustomerService.CustomerService,
 	world: ApartmentWorld.ApartmentWorld,
 	router: CommandRouter.CommandRouter,
 	log: (message: string) -> (),
 }
 
 -- Commands whose success changes the visible apartment.
-local WORLD_COMMANDS: { [string]: boolean } = { PLACE = true, REMOVE = true }
+local WORLD_COMMANDS: { [string]: boolean } = { PLACE = true, REMOVE = true, ACCEPT = true, COUNTER = true }
 
 local RemoteGateway = {}
 
-function RemoteGateway.start(deps: RemoteGatewayDeps)
+function RemoteGateway.start(deps: RemoteGatewayDeps): RemoteEvent
 	local folder = Instance.new("Folder")
 	folder.Name = NetworkProtocol.REMOTE_FOLDER_NAME
 
@@ -72,6 +74,7 @@ function RemoteGateway.start(deps: RemoteGatewayDeps)
 			deps.log(`[Gateway] profile load failed ({code}); gameplay blocked for this player`)
 			return
 		end
+		deps.customers.track(session)
 		if deps.apartment.assignPlot(session) then
 			deps.world.sync(session)
 		else
@@ -95,6 +98,7 @@ function RemoteGateway.start(deps: RemoteGatewayDeps)
 		deps.router.forget(player.UserId)
 		local session = deps.data.get(player.UserId)
 		if session then
+			deps.customers.untrack(session)
 			deps.world.clear(session)
 			deps.apartment.releasePlot(session)
 		end
@@ -106,6 +110,7 @@ function RemoteGateway.start(deps: RemoteGatewayDeps)
 	for _, player in Players:GetPlayers() do
 		task.spawn(onPlayerAdded, player)
 	end
+	return serverMessage
 end
 
 return table.freeze(RemoteGateway)
