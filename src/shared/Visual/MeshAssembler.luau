@@ -14,6 +14,10 @@ type Kit = Primitives.Kit
 -- The FBX export faces -Z in Roblox; the game convention is +Z front
 -- (measured on the imported assets: front strips at -Z, headboards at +X).
 local IMPORT_ROTATION = CFrame.Angles(0, math.pi, 0)
+-- Roblox's Fabric texture is a coarse knit that greys and dirties mesh
+-- upholstery at furniture scale (owner Studio review, 2026-10-26); the smooth
+-- finish matches the approved Blender look. Slot specs keep "Fabric" as intent.
+local MATERIAL_OVERRIDES: { [string]: string } = { Fabric = "SmoothPlastic" }
 local SWATCHES = { body = true, secondary = true, highlight = true, contrast = true }
 local BLACK = Color3.new(0, 0, 0)
 local WHITE = Color3.new(1, 1, 1)
@@ -87,7 +91,7 @@ function MeshAssembler.assemble(kit: Kit, template: Instance): string?
 		part.CFrame = toItem * source.CFrame
 		part.Anchored = true
 		part.CanTouch = false
-		part.Material = (Enum.Material :: any)[spec.material]
+		part.Material = (Enum.Material :: any)[MATERIAL_OVERRIDES[spec.material] or spec.material]
 		part.Transparency = spec.transparency
 		part.Reflectance = if spec.material == "Metal"
 			then visual.metalReflectance

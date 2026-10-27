@@ -80,6 +80,10 @@ return function(test: Test, expect: Expect)
 		local colors = Primitives.colorsForStyle("Modern")
 		expect(sofa:FindFirstChild("body").Color == colors.body, "body uses the style body swatch")
 		expect(sofa:FindFirstChild("metal").Material == roblox.Enum.Material.Metal, "metal slot material")
+		expect(
+			sofa:FindFirstChild("body").Material == roblox.Enum.Material.SmoothPlastic,
+			"mesh upholstery renders smooth, not with the Fabric texture"
+		)
 		for _, definition in FurnitureCatalog.list do
 			local report = ModelInspector.inspect(FurnitureFactory.build(definition.id), definition)
 			if definition.style == "Gamer" then
