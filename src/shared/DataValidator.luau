@@ -187,6 +187,7 @@ function DataValidator.validateConfig(config: GameConfig): { string }
 		0 < offers.randomMin and offers.randomMin <= offers.randomMax,
 		"offers.randomMin must be positive and <= randomMax"
 	)
+	check(isPositive(offers.buyerWalkInSeconds), "offers.buyerWalkInSeconds must be positive")
 	check(offers.magnateMultiplier >= 1, "offers.magnateMultiplier must be >= 1")
 	check(offers.maxCounterRatio >= 1, "offers.maxCounterRatio must be >= 1")
 	check(isPositive(offers.magnateMeanActivePlaySeconds), "offers.magnateMeanActivePlaySeconds must be positive")

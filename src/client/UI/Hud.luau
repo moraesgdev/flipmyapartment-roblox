@@ -46,20 +46,22 @@ function Hud.new(root: Instance): Hud
 	layout.Parent = topBar
 
 	local coinsPill = pill("Coins", topBar, 200)
-	local coinIcon = Instance.new("Frame")
-	coinIcon.Name = "CoinIcon"
-	coinIcon.BackgroundColor3 = Theme.COIN
-	coinIcon.Size = UDim2.fromOffset(26, 26)
-	coinIcon.Position = UDim2.fromOffset(12, 11)
-	Theme.corner(coinIcon, 13)
-	Theme.stroke(coinIcon, Color3.fromRGB(176, 120, 20), 2)
-	coinIcon.Parent = coinsPill
+	local moneyIcon = Theme.label(
+		"MoneyIcon",
+		coinsPill,
+		"💵",
+		Theme.FONT_TITLE,
+		Theme.TEXT,
+		UDim2.fromOffset(28, 28),
+		UDim2.fromOffset(12, 10)
+	)
+	moneyIcon.TextXAlignment = Enum.TextXAlignment.Center
 	local coinsLabel = Theme.label(
 		"Amount",
 		coinsPill,
 		"—",
 		Theme.FONT_TITLE,
-		Theme.TEXT,
+		Theme.MONEY,
 		UDim2.new(1, -56, 0, 26),
 		UDim2.fromOffset(46, 11)
 	)
@@ -173,7 +175,7 @@ function Hud.new(root: Instance): Hud
 
 	local sellButton = Theme.button("Sell", actions, Strings.SELL, UDim2.fromOffset(96, 64))
 	sellButton.LayoutOrder = 5
-	sellButton.BackgroundColor3 = Color3.fromRGB(38, 160, 90)
+	sellButton.BackgroundColor3 = Theme.MONEY
 
 	local hud = {} :: Hud
 	hud.rollButton = rollButton
@@ -184,7 +186,7 @@ function Hud.new(root: Instance): Hud
 
 	function hud.render(snapshot, rollState, cooldownRemaining)
 		if snapshot then
-			coinsLabel.Text = Strings.formatNumber(snapshot.coins)
+			coinsLabel.Text = Strings.money(snapshot.coins)
 			pityLabel.Text = Strings.epicGuarantee(snapshot.epicGuaranteeIn)
 			local threshold = GameConfig.rarity.pityThreshold
 			pityFill.Size = UDim2.fromScale(snapshot.pityNonEpicStreak / (threshold - 1), 1)

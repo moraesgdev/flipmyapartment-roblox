@@ -106,6 +106,8 @@ export type GameConfig = {
 		magnateMultiplier: number,
 		customerArrivalIntervalSeconds: number,
 		afterDeclineDelaySeconds: number,
+		-- NPC walk from the street to the player; the offer clock starts after it.
+		buyerWalkInSeconds: number,
 		offerExpireSeconds: number,
 		maxCounterRatio: number,
 		counterAcceptanceSlope: number,
@@ -333,6 +335,7 @@ local config: GameConfig = {
 		magnateMultiplier = 3.0,
 		customerArrivalIntervalSeconds = 15,
 		afterDeclineDelaySeconds = 12,
+		buyerWalkInSeconds = 9,
 		offerExpireSeconds = 30,
 		maxCounterRatio = 1.35,
 		counterAcceptanceSlope = 2.0,

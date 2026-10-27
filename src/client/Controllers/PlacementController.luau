@@ -257,9 +257,23 @@ function PlacementController.start(deps: PlacementDeps)
 		end
 	end
 
+	-- The server locks the room while it is for sale (ADR-0010); say so
+	-- instead of letting the command bounce as STALE_STATE.
+	local function lockedForSale(): boolean
+		local snapshot = deps.state.snapshot
+		if snapshot and snapshot.apartment.state ~= "EDITING" then
+			deps.toast.show(Strings.LOCKED_FOR_SALE)
+			return true
+		end
+		return false
+	end
+
 	local function commit()
 		local current = ghost
 		if current == nil or net.isPending("PLACE") then
+			return
+		end
+		if lockedForSale() then
 			return
 		end
 		if current.code ~= "OK" then
@@ -316,6 +330,9 @@ function PlacementController.start(deps: PlacementDeps)
 	local function removeSelected(thenMove: boolean)
 		local model = selected
 		if model == nil or net.isPending("REMOVE") then
+			return
+		end
+		if lockedForSale() then
 			return
 		end
 		local uid = model:GetAttribute("itemUid")
