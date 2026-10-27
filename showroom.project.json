@@ -48,6 +48,9 @@
       "$className": "ServerScriptService",
       "GameServer": {
         "$path": "src/server"
+      },
+      "Packages": {
+        "$path": "vendor"
       }
     },
     "StarterPlayer": {

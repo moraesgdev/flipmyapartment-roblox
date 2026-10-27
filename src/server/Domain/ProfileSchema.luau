@@ -83,6 +83,42 @@ function ProfileSchema.copy(data: PlayerProfileData): PlayerProfileData
 	}
 end
 
+-- Version-ordered upgrade steps: MIGRATIONS[n] turns a vN table into v(n+1).
+-- Empty while only v1 exists; a new schema version adds one step here and a
+-- golden test with a saved vN fixture (docs/05 §4).
+local MIGRATIONS: { [number]: (raw: { [string]: any }) -> { [string]: any } } = {}
+
+-- Turns a saved table into a current-version profile, or returns an error.
+-- Never repairs silently: a table that fails validation is refused.
+function ProfileSchema.migrate(raw: { [string]: any }): (PlayerProfileData?, string?)
+	local version = raw.schemaVersion
+	if type(version) ~= "number" or version < 1 or version % 1 ~= 0 then
+		return nil, "missing or invalid schemaVersion"
+	end
+	local target = GameConfig.data.profileSchemaVersion
+	if version > target then
+		-- Written by a newer server build; never downgrade (data loss).
+		return nil, `profile schemaVersion {version} is newer than {target}`
+	end
+	local current = raw
+	while current.schemaVersion < target do
+		local step = MIGRATIONS[current.schemaVersion]
+		if step == nil then
+			return nil, `no migration from schemaVersion {current.schemaVersion}`
+		end
+		current = step(current)
+	end
+	local ok, copied = pcall(ProfileSchema.copy, current :: any)
+	if not ok then
+		return nil, "profile shape is malformed"
+	end
+	local errors = ProfileSchema.validate(copied)
+	if #errors > 0 then
+		return nil, table.concat(errors, "; ")
+	end
+	return copied, nil
+end
+
 -- Returns every violated invariant (empty = valid). Never repairs silently.
 function ProfileSchema.validate(data: PlayerProfileData): { string }
 	local errors: { string } = {}

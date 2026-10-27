@@ -60,9 +60,25 @@ local rng: RarityMath.Rng = {
 	end,
 }
 
+-- Profiles: pinned ProfileStore (ADR-0003). Studio always uses the Mock store,
+-- so test sessions never touch live player data and are labelled ephemeral.
+local ProfileStore = require(script.Parent.Parent:WaitForChild("Packages"):WaitForChild("ProfileStore"))
+local ProfileRepository = require(script.Parent:WaitForChild("Persistence"):WaitForChild("ProfileRepository"))
+local playerStore = ProfileStore.New(GameConfig.data.storeName)
+local repository = if isStudio
+	then ProfileRepository.profileStore(playerStore.Mock, false)
+	else ProfileRepository.profileStore(playerStore, true)
+
 local data = DataService.new({
 	rng = rng,
-	-- Pre-F6 ephemeral profiles only: Studio QA starts with one full pity window.
+	repository = repository,
+	onSessionLost = function(userId: number)
+		local player = Players:GetPlayerByUserId(userId)
+		if player then
+			player:Kick("Your profile was opened on another server. Please rejoin.")
+		end
+	end,
+	-- Studio Mock profiles start with one full pity window for QA.
 	startCoins = if isStudio then GameConfig.debug.studioEphemeralStartCoins else GameConfig.currency.startCoins,
 	log = log,
 })
@@ -108,7 +124,7 @@ local serverMessage = RemoteGateway.start({
 	log = log,
 })
 
-print("[Boot] Gameplay services ready (F6: roll, placement, buyers, sales and upgrades; EPHEMERAL profiles)")
+print("[Boot] Gameplay services ready (F6: roll, placement, buyers, sales and upgrades; profiles via ProfileStore)")
 
 pushSnapshot = function(userId: number)
 	local player = Players:GetPlayerByUserId(userId)
