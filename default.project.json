@@ -2,6 +2,12 @@
   "name": "FlipMyApartment",
   "tree": {
     "$className": "DataModel",
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Technology": "Future"
+      }
+    },
     "Workspace": {
       "$className": "Workspace",
       "DevBaseplate": {
@@ -30,6 +36,9 @@
       "$className": "ReplicatedStorage",
       "Shared": {
         "$path": "src/shared"
+      },
+      "FurnitureMeshes": {
+        "$path": "assets/FurnitureMeshes.rbxm"
       }
     },
     "ServerScriptService": {

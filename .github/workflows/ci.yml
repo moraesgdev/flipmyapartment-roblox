@@ -49,6 +49,10 @@ jobs:
         run: |
           mkdir -p build
           rojo build default.project.json -o build/FlipMyApartment.rbxlx
+          rojo build showroom.project.json -o build/Showroom.rbxlx
+
+      - name: Furniture builder QA
+        run: lune run tools/inspect_furniture.luau
 
       - name: Format (StyLua)
         run: stylua --check src tests

@@ -96,10 +96,10 @@ No duplicated persisted `sumBaseValue` or `styleAffinity`: those are recomputed 
 | `offers` | style multiplier, randomness, magnitude, timers and negotiation |
 | `customers.settingsById` | budgets and patience of six profiles |
 | `upgrades` | max levels and price curves |
-| `remoteLimits` | per-command security limits |
-| `visual` | palette, rarity effects, showroom spacing |
+| `remoteLimits` | per-command security limits (incl. `syncPerSecond`), `requestIdCacheSize`, `clientAckTimeoutSeconds` |
+| `visual` | style palettes; rarity language (`rarityColors`, `neonMaxPartsByRarity`, `gamerStyleNeonBonusParts`, `rarityEffects`, Legendary idle); Gamer RGB cycle; metal/glass reflectance; scene `lighting`; showroom layout (spacing, origin, floor/podium colors, podium size, label size); builder QA bounds tolerance and minimum fill. See ADR-0006 |
 | `data` | profile schema, store naming, adapter retry policy when applicable |
-| `debug` | Studio-only and diagnostic switches |
+| `debug` | Studio-only and diagnostic switches; `studioEphemeralStartCoins` (Studio + pre-F6 ephemeral profiles only, ADR-0007) |
 
 ## 8. Version compatibility and data quality
 

@@ -30,6 +30,10 @@ local function isFiniteNumber(value: unknown): boolean
 	return type(value) == "number" and value == value and value ~= math.huge and value ~= -math.huge
 end
 
+local function isNonNegative(value: unknown): boolean
+	return isFiniteNumber(value) and (value :: number) >= 0
+end
+
 local function isPositive(value: unknown): boolean
 	return isFiniteNumber(value) and (value :: number) > 0
 end
@@ -183,6 +187,7 @@ function DataValidator.validateConfig(config: GameConfig): { string }
 		0 < offers.randomMin and offers.randomMin <= offers.randomMax,
 		"offers.randomMin must be positive and <= randomMax"
 	)
+	check(isPositive(offers.buyerWalkInSeconds), "offers.buyerWalkInSeconds must be positive")
 	check(offers.magnateMultiplier >= 1, "offers.magnateMultiplier must be >= 1")
 	check(offers.maxCounterRatio >= 1, "offers.maxCounterRatio must be >= 1")
 	check(isPositive(offers.magnateMeanActivePlaySeconds), "offers.magnateMeanActivePlaySeconds must be positive")
@@ -223,6 +228,109 @@ function DataValidator.validateConfig(config: GameConfig): { string }
 		end
 		check(valid, `visual.colorsByStyle.{style} must have four #RRGGBB colors`)
 	end
+	local visual = config.visual
+	check(
+		isPositive(visual.boundsToleranceRatio) and visual.boundsToleranceRatio < 1,
+		"visual.boundsToleranceRatio must be in (0, 1)"
+	)
+	check(
+		isPositive(visual.boundsMinFillRatio) and visual.boundsMinFillRatio <= 1,
+		"visual.boundsMinFillRatio must be in (0, 1]"
+	)
+	check(isPositive(visual.showroomSpacingStuds), "visual.showroomSpacingStuds must be positive")
+	local origin = visual.showroomOriginStuds
+	check(
+		#origin == 3 and isFiniteNumber(origin[1]) and isFiniteNumber(origin[2]) and isFiniteNumber(origin[3]),
+		"visual.showroomOriginStuds must be three finite numbers"
+	)
+	local function isHex(value: unknown): boolean
+		return type(value) == "string" and string.match(value, "^#%x%x%x%x%x%x$") ~= nil
+	end
+	local function isRatio(value: unknown): boolean
+		return isFiniteNumber(value) and (value :: number) >= 0 and (value :: number) <= 1
+	end
+	check(isHex(visual.showroomFloorColor), "visual.showroomFloorColor must be #RRGGBB")
+	check(isHex(visual.showroomPodiumColor), "visual.showroomPodiumColor must be #RRGGBB")
+	check(isPositive(visual.showroomPodiumHeightStuds), "visual.showroomPodiumHeightStuds must be positive")
+	check(isNonNegative(visual.showroomPodiumMarginStuds), "visual.showroomPodiumMarginStuds must be >= 0")
+	local labelSize = visual.showroomLabelSizeStuds
+	check(
+		#labelSize == 2
+			and isPositive(labelSize[1])
+			and isPositive(labelSize[2])
+			and labelSize[1] < visual.showroomSpacingStuds,
+		"visual.showroomLabelSizeStuds must be two positive numbers narrower than the spacing"
+	)
+
+	-- Rarity language: every tier has a color, a Neon cap and an effect row;
+	-- caps and effect strength never decrease as rarity rises.
+	local previousNeon, previousParticles, previousRange = 0, 0, 0
+	for _, name in RARITIES do
+		local key = name :: any
+		check(isHex(visual.rarityColors[key]), `visual.rarityColors.{name} must be #RRGGBB`)
+		local neon = visual.neonMaxPartsByRarity[key]
+		check(
+			isNonNegativeInteger(neon) and neon >= previousNeon,
+			`visual.neonMaxPartsByRarity.{name} must be an integer >= the lower tier`
+		)
+		previousNeon = if isFiniteNumber(neon) then neon else previousNeon
+		local effect = visual.rarityEffects[key]
+		if effect == nil then
+			table.insert(errors, `visual.rarityEffects.{name} missing`)
+		else
+			check(
+				isNonNegative(effect.particlesPerSecond) and effect.particlesPerSecond >= previousParticles,
+				`visual.rarityEffects.{name}.particlesPerSecond must be >= the lower tier`
+			)
+			check(
+				isNonNegative(effect.lightRangeStuds) and effect.lightRangeStuds >= previousRange,
+				`visual.rarityEffects.{name}.lightRangeStuds must be >= the lower tier`
+			)
+			check(isNonNegative(effect.lightBrightness), `visual.rarityEffects.{name}.lightBrightness must be >= 0`)
+			previousParticles = if isFiniteNumber(effect.particlesPerSecond)
+				then effect.particlesPerSecond
+				else previousParticles
+			previousRange = if isFiniteNumber(effect.lightRangeStuds) then effect.lightRangeStuds else previousRange
+		end
+	end
+	check(
+		isNonNegativeInteger(visual.gamerStyleNeonBonusParts),
+		"visual.gamerStyleNeonBonusParts must be a non-negative integer"
+	)
+	check(isPositive(visual.legendaryIdleHzMax), "visual.legendaryIdleHzMax must be positive")
+	check(isNonNegative(visual.legendaryIdleAmplitudeStudsMax), "visual.legendaryIdleAmplitudeStudsMax must be >= 0")
+	check(isPositive(visual.rgbCycleHz), "visual.rgbCycleHz must be positive")
+	check(isPositive(visual.rgbUpdateHz), "visual.rgbUpdateHz must be positive")
+	check(isRatio(visual.rgbSaturation) and isRatio(visual.rgbValue), "visual.rgbSaturation/rgbValue must be in [0, 1]")
+	check(
+		isRatio(visual.metalReflectance) and isRatio(visual.glassReflectance),
+		"visual.metalReflectance/glassReflectance must be in [0, 1]"
+	)
+
+	local lighting = visual.lighting
+	check(isHex(lighting.ambient) and isHex(lighting.outdoorAmbient), "visual.lighting ambient colors must be #RRGGBB")
+	check(
+		isFiniteNumber(lighting.clockTime) and lighting.clockTime >= 0 and lighting.clockTime < 24,
+		"visual.lighting.clockTime must be in [0, 24)"
+	)
+	for _, key in
+		{
+			"brightness",
+			"environmentDiffuseScale",
+			"environmentSpecularScale",
+			"bloomIntensity",
+			"bloomSize",
+			"bloomThreshold",
+			"atmosphereDensity",
+			"atmosphereHaze",
+		}
+	do
+		check(isNonNegative((lighting :: any)[key]), `visual.lighting.{key} must be a finite number >= 0`)
+	end
+	for _, key in { "colorCorrectionContrast", "colorCorrectionSaturation", "colorCorrectionBrightness" } do
+		local value = (lighting :: any)[key]
+		check(isFiniteNumber(value) and math.abs(value) <= 1, `visual.lighting.{key} must be in [-1, 1]`)
+	end
 
 	-- data / debug
 	check(
@@ -230,6 +338,42 @@ function DataValidator.validateConfig(config: GameConfig): { string }
 		"data.storeName and developerTestStoreName must differ"
 	)
 	check(not config.debug.showroomEnabled, "debug.showroomEnabled must be false in committed config")
+	check(
+		isPositiveInteger(config.remoteLimits.requestIdCacheSize),
+		"remoteLimits.requestIdCacheSize must be a positive integer"
+	)
+	check(
+		isPositiveInteger(config.remoteLimits.maxRequestIdLength),
+		"remoteLimits.maxRequestIdLength must be a positive integer"
+	)
+	local apartment = config.apartment
+	for _, key in
+		{ "wallHeightMeters", "wallThicknessStuds", "entranceWidthMeters", "entranceDepthMeters", "porchDepthStuds" }
+	do
+		check(isPositive((apartment :: any)[key]), `apartment.{key} must be positive`)
+	end
+	check(isNonNegative(apartment.plotGapStuds), "apartment.plotGapStuds must be >= 0")
+	check(isPositiveInteger(apartment.maxPlots), "apartment.maxPlots must be a positive integer")
+	for _, key in { "floorColor", "wallColor", "trimColor" } do
+		local value = (apartment :: any)[key]
+		check(
+			type(value) == "string" and string.match(value, "^#%x%x%x%x%x%x$") ~= nil,
+			`apartment.{key} must be #RRGGBB`
+		)
+	end
+	local smallestTier = placement.apartmentTiers[1]
+	if smallestTier then
+		check(
+			apartment.entranceWidthMeters * placement.studsPerMeter < smallestTier.widthStuds,
+			"apartment entrance must be narrower than the smallest tier"
+		)
+	end
+
+	local studioCoins = config.debug.studioEphemeralStartCoins
+	check(
+		isNonNegativeInteger(studioCoins) and studioCoins >= currency.startCoins and studioCoins <= currency.maxCoins,
+		"debug.studioEphemeralStartCoins must be an integer between startCoins and maxCoins"
+	)
 
 	return errors
 end

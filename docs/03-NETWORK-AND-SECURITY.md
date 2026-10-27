@@ -43,6 +43,7 @@ Use serialized primitive fields and bounded tables, not Instances or arbitrary `
 | `BUY_UPGRADE` | `{upgradeId}` | upgrade enum, level cap, funds, active profile | 2/s |
 | `BUY_APARTMENT_TIER` | `{tier}` | valid next tier, funds and safe edit state | 2/s |
 | `SET_AUTO_ROLL` | `{enabled}` | boolean and unlocked state | 1/s |
+| `SYNC` | `{}` | read-only; returns the sanitized snapshot; no revision check (ADR-0007) | 1/s |
 
 * Per player in `GameConfig`. Tokens/intervals are implementation details; budgets are design caps not a substitute for game cooldown.
 

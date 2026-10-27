@@ -7,3 +7,5 @@ sourcemap.json
 *.rbxlx.lock
 .env*
 .claude/skills/
+__pycache__/
+*.pyc

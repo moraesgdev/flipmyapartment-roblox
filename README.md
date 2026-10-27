@@ -113,6 +113,74 @@ luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@rob
 
 4. **Studio (NOT RUN by the agent):** open `build/FlipMyApartment.rbxlx` (or `rojo serve` + plugin), press Play and expect `[Boot] Data valid: config v1, 30 furniture, 6 customers` in the server output and `[Client] Shared contracts loaded: 30 furniture, 6 customers` in the client output.
 
+## F5 selling (Studio QA)
+
+1. Place at least one item, press **SELL** (it turns into **UNLIST**).
+2. After ~15 s a buyer offer appears on the right: accept, decline or
+   counter (+10/+20/+30 %). A rejected counter costs one patience.
+3. Accepting removes the placed furniture and credits the coins; unplaced
+   inventory is kept. Placement is locked while listed (ADR-0010).
+
+## F4 apartment placement (Studio QA)
+
+Each player gets an apartment plot (floor, baseboards, walls, doorway) and spawns on its porch. Open `build/FlipMyApartment.rbxlx`, press Play, roll a few items, then:
+
+1. **INVENTORY** → tap a card: a ghost follows the pointer, snapped to the grid, **green** where valid and **red** where not (the reason appears on the bar).
+2. **R** / **ROTATE** turns it 90°; click / **PLACE** places it; **Esc** / **CANCEL** stops. The doorway strip by the door always stays free.
+3. Click a placed item: **MOVE** picks it up again (same item), **STORE** returns it to the inventory.
+4. **ROOM** switches to an overhead room camera (Q/E or the arrows to turn, wheel/pinch to zoom).
+5. The top bar shows `ROOM placed/capacity · floor %`. Placement stops at the slot cap (8 at start) or at 65% floor.
+6. Two players (Test → Clients and Servers → 2): each has their own plot and cannot edit the other's.
+
+## F3 roll + inventory (Studio QA)
+
+Profiles are **ephemeral test data until F6**: nothing is saved, and the HUD shows "TEST PROFILE · NOT SAVED". In Studio, a profile starts with `debug.studioEphemeralStartCoins` (3100, one full pity window); live servers use `currency.startCoins` (ADR-0007).
+
+1. Build the main place (PowerShell, repository root):
+
+```powershell
+New-Item -ItemType Directory -Force build | Out-Null; rojo build default.project.json -o build/FlipMyApartment.rbxlx
+```
+
+2. Open `build/FlipMyApartment.rbxlx` and press Play. Expected server log: `[Boot] Gameplay services ready (F3: roll + inventory, EPHEMERAL profiles)`.
+3. Press **ROLL**: the reveal shows the 3D item, its rarity and the pity tag if applicable; coins drop by 60 and the item appears in **INVENTORY**. **ODDS** shows the published odds.
+4. Pity: roll until the counter reaches "EPIC+ GUARANTEED NEXT"; the next roll must be Epic or Legendary.
+5. Two players: Test tab → Clients and Servers → 2 players → Start. Each player's coins and inventory must stay independent.
+
+## Blender furniture models (ADR-0008)
+
+All 30 items are also built as meshes by Python scripts run in Blender 4.5 headless. One slot = one future Roblox MeshPart with config-driven Color and Material.
+
+```bash
+"/c/Program Files/Blender Foundation/Blender 4.5/blender.exe" -b --factory-startup -P tools/blender/build.py
+```
+
+```bash
+"/c/Program Files/Blender Foundation/Blender 4.5/blender.exe" -b --factory-startup -P tools/blender/lineup.py
+```
+
+`build.py` writes `build/blender/<id>.fbx`, `<id>.json` (slots, triangles, bounds) and `previews/<id>.png`, and fails if an item breaks the bounds, floor or triangle budget. `lineup.py` renders the 6 × 5 review images. Review copies are in `docs/reports/blender-art/`. The imported meshes live in `assets/FurnitureMeshes.rbxm` (mapped to `ReplicatedStorage.FurnitureMeshes`) and are used at runtime; the Part builders are the fallback. After changing a model: rebuild in Blender, run `lune run tools/gen_mesh_slots.luau`, re-import the changed FBX in Studio and re-save the `.rbxm`.
+
+## F2 showroom (visual review)
+
+The showroom builds all 30 furniture models in a 6 × 5 grid (rows = styles, columns = categories) with labels. It runs **only in Studio** and only in the place built from `showroom.project.json`. The live place never enables it (ADR-0005).
+
+1. Build the showroom place from the repository root (PowerShell):
+
+```powershell
+New-Item -ItemType Directory -Force build | Out-Null; rojo build showroom.project.json -o build/Showroom.rbxlx
+```
+
+2. Open `build/Showroom.rbxlx` in Studio and press Play. The grid stands in front of the spawn point.
+3. Press F9 → Log → Server. Expect `[Showroom] Built 30 items ... 0 QA failures`, followed by one inspection line per item.
+4. Capture the review images listed in `docs/16-ART-REVIEW-RUBRIC.md` §5.
+
+To regenerate the builder QA table without Studio:
+
+```bash
+lune run tools/inspect_furniture.luau
+```
+
 ## Specification checks
 
 ```bash
