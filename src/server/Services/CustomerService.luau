@@ -192,13 +192,16 @@ function CustomerService.new(deps: CustomerServiceDeps): CustomerService
 			state.nextBuyerAt = deps.clock() + offers.afterDeclineDelaySeconds
 			return
 		end
+		-- The buyer NPC walks in first; the offer clock starts on arrival.
+		local arrivesAt = deps.clock() + offers.buyerWalkInSeconds
 		state.offer = {
 			offerId = deps.newId(),
 			listingId = listing.listingId,
 			buyerId = profile.id,
 			amount = quote.amount,
 			budget = budget,
-			expiresAt = deps.clock() + offers.offerExpireSeconds,
+			arrivesAt = arrivesAt,
+			expiresAt = arrivesAt + offers.offerExpireSeconds,
 			patienceRemaining = profile.patience,
 			state = "PENDING",
 			affinity = affinity,
@@ -251,6 +254,10 @@ function CustomerService.new(deps: CustomerServiceDeps): CustomerService
 		end
 		local offer = state.offer
 		if session.apartmentState ~= "OFFER_ACTIVE" or offer == nil or offer.offerId ~= payload.offerId then
+			return "STALE_STATE", nil
+		end
+		if deps.clock() < offer.arrivesAt then
+			-- Still walking in: nothing to answer yet.
 			return "STALE_STATE", nil
 		end
 		if deps.clock() >= offer.expiresAt then
@@ -333,6 +340,7 @@ function CustomerService.new(deps: CustomerServiceDeps): CustomerService
 			dialogue = profile.dialogue,
 			isMagnate = profile.rare,
 			amount = offer.amount,
+			arrivesIn = math.max(0, offer.arrivesAt - deps.clock()),
 			expiresIn = math.max(0, offer.expiresAt - deps.clock()),
 			patienceRemaining = offer.patienceRemaining,
 			affinity = offer.affinity,

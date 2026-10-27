@@ -107,6 +107,7 @@ end
 
 local function arriveBuyer(w: any)
 	w.advance(offers.customerArrivalIntervalSeconds + 0.1)
+	w.advance(offers.buyerWalkInSeconds)
 end
 
 return function(test: Test, expect: Expect)
@@ -264,9 +265,26 @@ return function(test: Test, expect: Expect)
 		w.advance(2)
 		local next = w.customers.offerView(session)
 		expect(next ~= nil and next.offerId ~= view.offerId, "new buyer")
-		w.advance(offers.offerExpireSeconds + 1)
+		w.advance(offers.buyerWalkInSeconds + offers.offerExpireSeconds + 1)
 		expect(session.apartmentState == "LISTED", "expired")
 		expect(w.customers.tryAccept(session, { offerId = next.offerId }) == "STALE_STATE", "expired offer refused")
+	end)
+
+	test("walk-in: the offer cannot be answered before the buyer arrives; expiry counts from arrival", function()
+		local w = world()
+		local session = furnished(w, 1, { "modern_sofa" })
+		w.customers.tryList(session)
+		w.advance(offers.customerArrivalIntervalSeconds + 0.1)
+		local view = w.customers.offerView(session)
+		expect(view and view.arrivesIn > 0, "walking in")
+		expect(w.customers.tryAccept(session, { offerId = view.offerId }) == "STALE_STATE", "accept while walking")
+		w.advance(offers.buyerWalkInSeconds)
+		view = w.customers.offerView(session)
+		expect(
+			view.arrivesIn == 0 and view.expiresIn > offers.offerExpireSeconds - 1,
+			"full offer window after arrival"
+		)
+		expect(w.customers.tryAccept(session, { offerId = view.offerId }) == "OK", "accept after arrival")
 	end)
 
 	-- Negotiation ----------------------------------------------------------------

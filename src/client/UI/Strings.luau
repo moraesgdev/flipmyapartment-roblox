@@ -36,7 +36,7 @@ function Strings.roomInfo(placed: number, capacity: number, ratio: number): stri
 end
 
 function Strings.cost(amount: number): string
-	return `{amount} coins`
+	return Strings.money(amount)
 end
 
 function Strings.cooldown(seconds: number): string
@@ -60,7 +60,7 @@ local RESULT_MESSAGES: { [string]: string } = {
 	RATE_LIMIT = "Slow down a little.",
 	COOLDOWN = "Rolling is on cooldown.",
 	INVALID_PAYLOAD = "That action is not available.",
-	INSUFFICIENT_FUNDS = "Not enough coins.",
+	INSUFFICIENT_FUNDS = "Not enough cash.",
 	INVENTORY_FULL = "Inventory is full.",
 	STALE_STATE = "State refreshed. Try again.",
 	DUPLICATE_REQUEST = "Already processed.",
@@ -75,6 +75,7 @@ local RESULT_MESSAGES: { [string]: string } = {
 }
 
 Strings.SELL = "SELL"
+Strings.LOCKED_FOR_SALE = "Your place is for sale. Unlist to edit."
 Strings.UNLIST = "UNLIST"
 Strings.WAITING_BUYER = "Waiting for a buyer..."
 Strings.ACCEPT = "ACCEPT"
@@ -82,20 +83,15 @@ Strings.DECLINE = "DECLINE"
 Strings.MAGNATE = "THE MAGNATE"
 Strings.COUNTER_REJECTED = "Counter rejected. The buyer is losing patience."
 
-function Strings.offerBreakdown(styleLabel: string, affinity: number, occupancy: number): string
-	return `Likes {styleLabel}: {math.floor(affinity * 100 + 0.5)}% match - Space x{string.format("%.2f", occupancy)}`
+Strings.OFFER_TITLE = "OFFER"
+Strings.NEGOTIATE = "Negotiate"
+
+function Strings.money(amount: number): string
+	return "$" .. Strings.formatNumber(amount)
 end
 
-function Strings.offerFooter(expiresIn: number, patience: number): string
-	return `Expires in {math.ceil(expiresIn)}s - Patience {patience}`
-end
-
-function Strings.counter(percent: number, amount: number): string
-	return `+{percent}%  {Strings.formatNumber(amount)}`
-end
-
-function Strings.sold(amount: number, items: number): string
-	return `SOLD! +{Strings.formatNumber(amount)} coins for {items} items`
+function Strings.sold(amount: number): string
+	return `SOLD! +{Strings.money(amount)}`
 end
 
 function Strings.result(code: Types.ResultCode): string

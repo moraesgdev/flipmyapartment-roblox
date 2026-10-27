@@ -16,6 +16,8 @@ Theme.PANEL_LIGHT = Color3.fromRGB(30, 35, 46)
 Theme.TEXT = Color3.fromRGB(245, 247, 250)
 Theme.TEXT_MUTED = Color3.fromRGB(160, 168, 182)
 Theme.COIN = Color3.fromRGB(255, 196, 61)
+-- Money is shown as a green dollar sign, never a coin icon.
+Theme.MONEY = Color3.fromRGB(80, 255, 120)
 Theme.WARNING = Color3.fromRGB(255, 154, 61)
 Theme.DANGER = Color3.fromRGB(255, 92, 92)
 Theme.ACCENT_A = Color3.fromRGB(123, 92, 255)
@@ -29,6 +31,33 @@ Theme.TOUCH_TARGET = 48
 
 function Theme.rarityColor(rarity: Types.Rarity): Color3
 	return Color3.fromHex(GameConfig.visual.rarityColors[rarity])
+end
+
+-- Saturated rainbow stops shared by the ROLL button and deal card.
+local RAINBOW = {
+	Color3.fromRGB(255, 59, 92),
+	Color3.fromRGB(255, 159, 28),
+	Color3.fromRGB(255, 230, 0),
+	Color3.fromRGB(60, 230, 90),
+	Color3.fromRGB(0, 200, 255),
+	Color3.fromRGB(140, 80, 255),
+	Color3.fromRGB(255, 70, 220),
+}
+
+function Theme.vivid(index: number): Color3
+	return RAINBOW[(index - 1) % #RAINBOW + 1]
+end
+
+-- Rainbow UIGradient; callers animate Rotation or Offset for motion.
+function Theme.rainbow(parent: Instance): UIGradient
+	local keypoints = {}
+	for index, color in RAINBOW do
+		table.insert(keypoints, ColorSequenceKeypoint.new((index - 1) / (#RAINBOW - 1), color))
+	end
+	local gradient = Instance.new("UIGradient")
+	gradient.Color = ColorSequence.new(keypoints)
+	gradient.Parent = parent
+	return gradient
 end
 
 function Theme.corner(parent: GuiObject, radius: number?): UICorner

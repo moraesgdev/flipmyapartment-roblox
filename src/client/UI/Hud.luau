@@ -1,8 +1,10 @@
 --!strict
--- Always-visible HUD: coins, pity meter, test-profile badge and the action
--- bar (inventory, ROLL, odds). Pure presentation of ClientState.
+-- Always-visible HUD, kept minimal: money ($) at the top, a rainbow ROLL
+-- button with the Epic+ pity bar under it, and small side actions. Pure
+-- presentation of ClientState.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local GameConfig = require(Shared:WaitForChild("GameConfig"))
@@ -22,87 +24,29 @@ export type Hud = {
 	render: (snapshot: Types.ClientSnapshot?, rollState: RollState, cooldownRemaining: number) -> (),
 }
 
+-- Rainbow scroll speed (gradient offset cycles per second) and idle pulse.
+local RAINBOW_SPEED = 0.35
+local PULSE_SPEED = 3
+local PULSE_SCALE = 0.04
+
 local Hud = {}
 
-local function pill(name: string, parent: Instance, width: number): Frame
-	local frame = Theme.panel(name, parent)
-	frame.Size = UDim2.fromOffset(width, 48)
-	return frame
-end
-
 function Hud.new(root: Instance): Hud
-	-- Top bar ---------------------------------------------------------------
-	local topBar = Instance.new("Frame")
-	topBar.Name = "TopBar"
-	topBar.BackgroundTransparency = 1
-	topBar.AnchorPoint = Vector2.new(0.5, 0)
-	topBar.Position = UDim2.new(0.5, 0, 0, 12)
-	topBar.Size = UDim2.fromOffset(720, 48)
-	topBar.Parent = root
-	local layout = Instance.new("UIListLayout")
-	layout.FillDirection = Enum.FillDirection.Horizontal
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	layout.Padding = UDim.new(0, 10)
-	layout.Parent = topBar
-
-	local coinsPill = pill("Coins", topBar, 200)
-	local coinIcon = Instance.new("Frame")
-	coinIcon.Name = "CoinIcon"
-	coinIcon.BackgroundColor3 = Theme.COIN
-	coinIcon.Size = UDim2.fromOffset(26, 26)
-	coinIcon.Position = UDim2.fromOffset(12, 11)
-	Theme.corner(coinIcon, 13)
-	Theme.stroke(coinIcon, Color3.fromRGB(176, 120, 20), 2)
-	coinIcon.Parent = coinsPill
-	local coinsLabel = Theme.label(
+	-- Money -------------------------------------------------------------------
+	local moneyPill = Theme.panel("Money", root)
+	moneyPill.AnchorPoint = Vector2.new(0.5, 0)
+	moneyPill.Position = UDim2.new(0.5, 0, 0, 12)
+	moneyPill.Size = UDim2.fromOffset(240, 56)
+	local moneyLabel = Theme.label(
 		"Amount",
-		coinsPill,
+		moneyPill,
 		"—",
 		Theme.FONT_TITLE,
-		Theme.TEXT,
-		UDim2.new(1, -56, 0, 26),
-		UDim2.fromOffset(46, 11)
-	)
-	coinsLabel.TextXAlignment = Enum.TextXAlignment.Left
-
-	local pityPill = pill("Pity", topBar, 250)
-	local pityLabel = Theme.label(
-		"Label",
-		pityPill,
-		"",
-		Theme.FONT_BOLD,
-		Theme.rarityColor("Epic"),
-		UDim2.new(1, -24, 0, 20),
+		Theme.MONEY,
+		UDim2.new(1, -24, 1, -12),
 		UDim2.fromOffset(12, 6)
 	)
-	pityLabel.TextXAlignment = Enum.TextXAlignment.Left
-	local pityTrack = Instance.new("Frame")
-	pityTrack.Name = "Track"
-	pityTrack.BackgroundColor3 = Theme.PANEL_LIGHT
-	pityTrack.BorderSizePixel = 0
-	pityTrack.Position = UDim2.fromOffset(12, 32)
-	pityTrack.Size = UDim2.new(1, -24, 0, 8)
-	Theme.corner(pityTrack, 4)
-	pityTrack.Parent = pityPill
-	local pityFill = Instance.new("Frame")
-	pityFill.Name = "Fill"
-	pityFill.BorderSizePixel = 0
-	pityFill.BackgroundColor3 = Color3.new(1, 1, 1)
-	pityFill.Size = UDim2.fromScale(0, 1)
-	Theme.corner(pityFill, 4)
-	Theme.gradient(pityFill, Theme.rarityColor("Epic"), Theme.rarityColor("Legendary"))
-	pityFill.Parent = pityTrack
-
-	local roomPill = pill("Room", topBar, 240)
-	local roomLabel = Theme.label(
-		"Label",
-		roomPill,
-		"",
-		Theme.FONT_BOLD,
-		Theme.TEXT,
-		UDim2.new(1, -24, 0, 22),
-		UDim2.fromOffset(12, 13)
-	)
+	moneyLabel.TextStrokeTransparency = 0.4
 
 	local badge = Theme.label(
 		"TestBadge",
@@ -110,41 +54,50 @@ function Hud.new(root: Instance): Hud
 		Strings.TEST_PROFILE,
 		Theme.FONT_BOLD,
 		Theme.WARNING,
-		UDim2.fromOffset(260, 16),
-		UDim2.new(0.5, -130, 0, 66)
+		UDim2.fromOffset(260, 14),
+		UDim2.new(0.5, -130, 0, 72)
 	)
 	badge.Visible = false
 
-	-- Action bar -------------------------------------------------------------
+	-- Action bar --------------------------------------------------------------
 	local actions = Instance.new("Frame")
 	actions.Name = "Actions"
 	actions.BackgroundTransparency = 1
 	actions.AnchorPoint = Vector2.new(0.5, 1)
 	actions.Position = UDim2.new(0.5, 0, 1, -18)
-	actions.Size = UDim2.fromOffset(680, 84)
+	actions.Size = UDim2.fromOffset(760, 100)
 	actions.Parent = root
 	local actionLayout = Instance.new("UIListLayout")
 	actionLayout.FillDirection = Enum.FillDirection.Horizontal
 	actionLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	actionLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-	actionLayout.Padding = UDim.new(0, 14)
+	actionLayout.Padding = UDim.new(0, 12)
 	actionLayout.SortOrder = Enum.SortOrder.LayoutOrder
 	actionLayout.Parent = actions
 
-	local inventoryButton = Theme.button("Inventory", actions, Strings.INVENTORY, UDim2.fromOffset(84, 64))
-	inventoryButton.LayoutOrder = 1
+	local function sideButton(name: string, text: string, order: number, colorIndex: number): TextButton
+		local button = Theme.button(name, actions, text, UDim2.fromOffset(92, 64))
+		button.LayoutOrder = order
+		button.BackgroundColor3 = Theme.vivid(colorIndex)
+		button.TextStrokeTransparency = 0.5
+		return button
+	end
+	local inventoryButton = sideButton("Inventory", Strings.INVENTORY, 1, 6)
+	local oddsButton = sideButton("Odds", Strings.ODDS, 2, 5)
 
 	local rollButton = Instance.new("TextButton")
 	rollButton.Name = "Roll"
-	rollButton.LayoutOrder = 2
+	rollButton.LayoutOrder = 3
 	rollButton.AutoButtonColor = false
 	rollButton.Text = ""
 	rollButton.BorderSizePixel = 0
 	rollButton.BackgroundColor3 = Color3.new(1, 1, 1)
-	rollButton.Size = UDim2.fromOffset(232, 80)
-	Theme.corner(rollButton, 18)
-	local rollStroke = Theme.stroke(rollButton, Color3.new(1, 1, 1), 2, 0.6)
-	local rollGradient = Theme.gradient(rollButton, Theme.ACCENT_A, Theme.ACCENT_B, 0)
+	rollButton.Size = UDim2.fromOffset(250, 96)
+	Theme.corner(rollButton, 22)
+	local rollStroke = Theme.stroke(rollButton, Color3.new(1, 1, 1), 3, 0.2)
+	local rollGradient = Theme.rainbow(rollButton)
+	local rollScale = Instance.new("UIScale")
+	rollScale.Parent = rollButton
 	rollButton.Parent = actions
 	local rollTitle = Theme.label(
 		"Title",
@@ -152,28 +105,47 @@ function Hud.new(root: Instance): Hud
 		Strings.ROLL,
 		Theme.FONT_TITLE,
 		Theme.TEXT,
-		UDim2.new(1, -24, 0, 38),
+		UDim2.new(1, -24, 0, 44),
 		UDim2.fromOffset(12, 8)
 	)
+	rollTitle.TextStrokeTransparency = 0
 	local rollStatus = Theme.label(
 		"Status",
 		rollButton,
 		"",
-		Theme.FONT_BOLD,
+		Theme.FONT_TITLE,
 		Theme.TEXT,
 		UDim2.new(1, -24, 0, 22),
-		UDim2.fromOffset(12, 48)
+		UDim2.fromOffset(12, 52)
 	)
+	rollStatus.TextStrokeTransparency = 0.2
+	-- Epic+ pity: a thin bar, the label only when it is close.
+	local pityTrack = Instance.new("Frame")
+	pityTrack.Name = "Pity"
+	pityTrack.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+	pityTrack.BackgroundTransparency = 0.5
+	pityTrack.BorderSizePixel = 0
+	pityTrack.Position = UDim2.new(0, 16, 1, -14)
+	pityTrack.Size = UDim2.new(1, -32, 0, 6)
+	Theme.corner(pityTrack, 3)
+	pityTrack.Parent = rollButton
+	local pityFill = Instance.new("Frame")
+	pityFill.BorderSizePixel = 0
+	pityFill.BackgroundColor3 = Theme.rarityColor("Legendary")
+	pityFill.Size = UDim2.fromScale(0, 1)
+	Theme.corner(pityFill, 3)
+	pityFill.Parent = pityTrack
 
-	local oddsButton = Theme.button("Odds", actions, Strings.ODDS, UDim2.fromOffset(84, 64))
-	oddsButton.LayoutOrder = 3
+	local roomButton = sideButton("Room", Strings.ROOM, 4, 3)
+	roomButton.TextColor3 = Color3.fromRGB(30, 30, 40)
+	local sellButton = sideButton("Sell", Strings.SELL, 5, 4)
 
-	local roomButton = Theme.button("Room", actions, Strings.ROOM, UDim2.fromOffset(84, 64))
-	roomButton.LayoutOrder = 4
-
-	local sellButton = Theme.button("Sell", actions, Strings.SELL, UDim2.fromOffset(96, 64))
-	sellButton.LayoutOrder = 5
-	sellButton.BackgroundColor3 = Color3.fromRGB(38, 160, 90)
+	local active = false
+	RunService.RenderStepped:Connect(function()
+		local now = os.clock()
+		rollGradient.Offset = Vector2.new(((now * RAINBOW_SPEED) % 2) - 1, 0)
+		rollScale.Scale = if active then 1 + PULSE_SCALE * math.sin(now * PULSE_SPEED) else 1
+	end)
 
 	local hud = {} :: Hud
 	hud.rollButton = rollButton
@@ -184,19 +156,16 @@ function Hud.new(root: Instance): Hud
 
 	function hud.render(snapshot, rollState, cooldownRemaining)
 		if snapshot then
-			coinsLabel.Text = Strings.formatNumber(snapshot.coins)
-			pityLabel.Text = Strings.epicGuarantee(snapshot.epicGuaranteeIn)
+			moneyLabel.Text = Strings.money(snapshot.coins)
 			local threshold = GameConfig.rarity.pityThreshold
 			pityFill.Size = UDim2.fromScale(snapshot.pityNonEpicStreak / (threshold - 1), 1)
 			badge.Visible = snapshot.ephemeral
-			local apartment = snapshot.apartment
-			roomLabel.Text = Strings.roomInfo(#snapshot.placed, apartment.placementCapacity, apartment.occupancyRatio)
 		end
 
-		local active = rollState == "READY"
+		active = rollState == "READY"
 		rollGradient.Enabled = active or rollState == "PENDING"
 		rollButton.BackgroundColor3 = if rollGradient.Enabled then Color3.new(1, 1, 1) else Theme.DISABLED
-		rollStroke.Transparency = if active then 0.4 else 0.85
+		rollStroke.Transparency = if active then 0.1 else 0.8
 		rollTitle.Text = if rollState == "PENDING" then Strings.ROLLING else Strings.ROLL
 		if rollState == "LOADING" then
 			rollStatus.Text = Strings.result("PROFILE_NOT_READY")
@@ -207,7 +176,9 @@ function Hud.new(root: Instance): Hud
 		elseif rollState == "FULL" then
 			rollStatus.Text = Strings.result("INVENTORY_FULL")
 		elseif snapshot then
-			rollStatus.Text = Strings.cost(snapshot.rollCost)
+			rollStatus.Text = if snapshot.epicGuaranteeIn <= 1
+				then Strings.epicGuarantee(1)
+				else Strings.cost(snapshot.rollCost)
 		end
 	end
 

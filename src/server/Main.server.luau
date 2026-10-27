@@ -35,6 +35,7 @@ local RollService = require(Services:WaitForChild("RollService"))
 local ApartmentService = require(Services:WaitForChild("ApartmentService"))
 local CustomerService = require(Services:WaitForChild("CustomerService"))
 local ApartmentWorld = require(script.Parent:WaitForChild("World"):WaitForChild("ApartmentWorld"))
+local BuyerNpcs = require(script.Parent:WaitForChild("World"):WaitForChild("BuyerNpcs"))
 local CommandRouter = require(Network:WaitForChild("CommandRouter"))
 local RemoteGateway = require(Network:WaitForChild("RemoteGateway"))
 
@@ -94,11 +95,12 @@ local router = CommandRouter.new({
 	clock = os.clock,
 	log = log,
 })
+local world = ApartmentWorld.new()
 local serverMessage = RemoteGateway.start({
 	data = data,
 	apartment = apartment,
 	customers = customers,
-	world = ApartmentWorld.new(),
+	world = world,
 	router = router,
 	log = log,
 })
@@ -113,6 +115,20 @@ pushSnapshot = function(userId: number)
 	end
 end
 
+-- Buyer avatars mirror offers; friends are fetched once per join.
+local npcs = BuyerNpcs.new({
+	spawnCFrame = world.spawnCFrame,
+	offerView = customers.offerView,
+	log = log,
+})
+Players.PlayerAdded:Connect(npcs.loadFriends)
+for _, player in Players:GetPlayers() do
+	npcs.loadFriends(player)
+end
+Players.PlayerRemoving:Connect(function(player: Player)
+	npcs.forget(player.UserId)
+end)
+
 -- Buyer clock: one coarse server tick for all sessions (no per-player loops).
 local TICK_SECONDS = 0.5
 task.spawn(function()
@@ -121,6 +137,12 @@ task.spawn(function()
 		task.wait(TICK_SECONDS)
 		local now = os.clock()
 		customers.tick(now - last)
+		for _, player in Players:GetPlayers() do
+			local session = data.get(player.UserId)
+			if session and session.state == "READY" and session.plotIndex > 0 then
+				npcs.sync(session)
+			end
+		end
 		last = now
 	end
 end)

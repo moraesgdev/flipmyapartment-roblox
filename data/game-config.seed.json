@@ -149,6 +149,7 @@
     "magnateMultiplier": 3.0,
     "customerArrivalIntervalSeconds": 15,
     "afterDeclineDelaySeconds": 12,
+    "buyerWalkInSeconds": 9,
     "offerExpireSeconds": 30,
     "maxCounterRatio": 1.35,
     "counterAcceptanceSlope": 2.0,

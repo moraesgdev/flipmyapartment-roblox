@@ -157,6 +157,7 @@ export type Offer = {
 	buyerId: string,
 	amount: number,
 	budget: number,
+	arrivesAt: number,
 	expiresAt: number,
 	patienceRemaining: number,
 	state: OfferState,
@@ -174,6 +175,8 @@ export type OfferView = {
 	dialogue: string,
 	isMagnate: boolean,
 	amount: number,
+	-- Seconds until the buyer NPC reaches the player (0 = can negotiate).
+	arrivesIn: number,
 	expiresIn: number,
 	patienceRemaining: number,
 	affinity: number,
