@@ -300,6 +300,18 @@
     "retryInitialSeconds": 1,
     "retryMaxSeconds": 16
   },
+  "apartment": {
+    "wallHeightMeters": 2.7,
+    "wallThicknessStuds": 1,
+    "entranceWidthMeters": 1.6,
+    "entranceDepthMeters": 1.0,
+    "porchDepthStuds": 14,
+    "plotGapStuds": 40,
+    "maxPlots": 12,
+    "floorColor": "#C8B49A",
+    "wallColor": "#EDE7DD",
+    "trimColor": "#2E333B"
+  },
   "debug": {
     "showroomEnabled": false,
     "serverDebugLog": false,

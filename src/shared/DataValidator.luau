@@ -345,6 +345,29 @@ function DataValidator.validateConfig(config: GameConfig): { string }
 		isPositiveInteger(config.remoteLimits.maxRequestIdLength),
 		"remoteLimits.maxRequestIdLength must be a positive integer"
 	)
+	local apartment = config.apartment
+	for _, key in
+		{ "wallHeightMeters", "wallThicknessStuds", "entranceWidthMeters", "entranceDepthMeters", "porchDepthStuds" }
+	do
+		check(isPositive((apartment :: any)[key]), `apartment.{key} must be positive`)
+	end
+	check(isNonNegative(apartment.plotGapStuds), "apartment.plotGapStuds must be >= 0")
+	check(isPositiveInteger(apartment.maxPlots), "apartment.maxPlots must be a positive integer")
+	for _, key in { "floorColor", "wallColor", "trimColor" } do
+		local value = (apartment :: any)[key]
+		check(
+			type(value) == "string" and string.match(value, "^#%x%x%x%x%x%x$") ~= nil,
+			`apartment.{key} must be #RRGGBB`
+		)
+	end
+	local smallestTier = placement.apartmentTiers[1]
+	if smallestTier then
+		check(
+			apartment.entranceWidthMeters * placement.studsPerMeter < smallestTier.widthStuds,
+			"apartment entrance must be narrower than the smallest tier"
+		)
+	end
+
 	local studioCoins = config.debug.studioEphemeralStartCoins
 	check(
 		isNonNegativeInteger(studioCoins) and studioCoins >= currency.startCoins and studioCoins <= currency.maxCoins,

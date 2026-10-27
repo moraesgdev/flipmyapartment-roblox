@@ -17,6 +17,7 @@ local NetworkProtocol = require(Shared:WaitForChild("NetworkProtocol"))
 local Types = require(Shared:WaitForChild("Types"))
 
 local Services = script.Parent.Parent:WaitForChild("Services")
+local ApartmentService = require(Services:WaitForChild("ApartmentService"))
 local DataService = require(Services:WaitForChild("DataService"))
 local RollService = require(Services:WaitForChild("RollService"))
 local ProtocolValidator = require(script.Parent:WaitForChild("ProtocolValidator"))
@@ -31,6 +32,7 @@ type ServerPush = Types.ServerPush
 export type CommandRouterDeps = {
 	data: DataService.DataService,
 	roll: RollService.RollService,
+	apartment: ApartmentService.ApartmentService,
 	clock: () -> number,
 	log: ((message: string) -> ())?,
 }
@@ -101,6 +103,16 @@ function CommandRouter.new(deps: CommandRouterDeps): CommandRouter
 			local outcome = deps.roll.tryRoll(session)
 			local message = ack(command.requestId, command.command, outcome.code, session)
 			message.roll = outcome.result
+			return message
+		end
+
+		if command.command == "PLACE" or command.command == "REMOVE" then
+			local code: ResultCode = if command.command == "PLACE"
+				then deps.apartment.tryPlace(session, command.payload)
+				else deps.apartment.tryRemove(session, command.payload)
+			local message = ack(command.requestId, command.command, code, session)
+			-- Placement changes both lists; the full snapshot keeps the client exact.
+			message.snapshot = StateProjection.snapshot(session, deps.clock())
 			return message
 		end
 

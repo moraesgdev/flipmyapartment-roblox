@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local FurnitureCatalog = require(Shared:WaitForChild("FurnitureCatalog"))
 local GameConfig = require(Shared:WaitForChild("GameConfig"))
+local OccupancyGrid = require(Shared:WaitForChild("Domain"):WaitForChild("OccupancyGrid"))
 local RarityMath = require(Shared:WaitForChild("Domain"):WaitForChild("RarityMath"))
 local Types = require(Shared:WaitForChild("Types"))
 
@@ -122,6 +123,25 @@ function ProfileSchema.validate(data: PlayerProfileData): { string }
 		checkItem(item.uid, item.catalogId, "placed")
 		check(isInteger(item.cellX) and isInteger(item.cellZ), "placed: cells must be integers")
 		check(isIntegerInRange(item.quarterTurns, 0, 3), "placed: quarterTurns must be 0..3")
+	end
+	-- Geometry: every placed item fits the room, avoids the doorway and never
+	-- overlaps another (a corrupted or forged save is rejected, not repaired).
+	local room = OccupancyGrid.room(data.apartmentTier)
+	if room then
+		local occupancy: OccupancyGrid.Occupancy = {}
+		for _, item in data.placed do
+			if type(item.catalogId) == "string" and FurnitureCatalog.get(item.catalogId) then
+				local code =
+					OccupancyGrid.check(room, occupancy, item.catalogId, item.cellX, item.cellZ, item.quarterTurns)
+				check(code == "OK", `placed: {item.uid} has an illegal position ({code})`)
+				if code == "OK" then
+					local more = OccupancyGrid.occupancy({ item })
+					for key, uid in more do
+						occupancy[key] = uid
+					end
+				end
+			end
+		end
 	end
 
 	local upgrades = GameConfig.upgrades

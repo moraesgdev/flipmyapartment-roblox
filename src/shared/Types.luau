@@ -193,6 +193,25 @@ export type ClientSnapshot = {
 	cooldownRemaining: number,
 	-- True while profiles are pre-F6 test data that is not saved.
 	ephemeral: boolean,
+	placed: { PlacedItem },
+	apartment: ApartmentView,
+}
+
+-- Client view of the player's apartment (render + local preview only; the
+-- server recomputes every placement from its own grid).
+export type ApartmentView = {
+	state: ApartmentState,
+	tier: number,
+	plotIndex: number,
+	-- World position of the room's floor corner (cell 0,0), floor top height.
+	originX: number,
+	originY: number,
+	originZ: number,
+	widthCells: number,
+	depthCells: number,
+	placementCapacity: number,
+	occupancyRatio: number,
+	maxOccupancyRatio: number,
 }
 
 -- Small post-command state; the full snapshot is only sent when needed.

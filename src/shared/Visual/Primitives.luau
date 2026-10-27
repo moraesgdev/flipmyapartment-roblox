@@ -150,6 +150,16 @@ function Primitives.nominalSize(category: Types.Category, studsPerMeter: number?
 	return Vector3.new(meters[1] * scale, meters[3] * scale, meters[2] * scale)
 end
 
+-- Moves a model built at the local origin to `target` (no PivotTo, so it
+-- also runs under Lune). Use only on freshly built models.
+function Primitives.placeModel(model: Model, target: CFrame)
+	for _, descendant in model:GetDescendants() do
+		if descendant:IsA("BasePart") then
+			descendant.CFrame = target * descendant.CFrame
+		end
+	end
+end
+
 -- Uniformly scales every part except the Root about the model origin.
 function Primitives.scaleParts(model: Model, factor: number)
 	if factor == 1 then

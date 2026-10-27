@@ -31,6 +31,8 @@ local Services = script.Parent:WaitForChild("Services")
 local Network = script.Parent:WaitForChild("Network")
 local DataService = require(Services:WaitForChild("DataService"))
 local RollService = require(Services:WaitForChild("RollService"))
+local ApartmentService = require(Services:WaitForChild("ApartmentService"))
+local ApartmentWorld = require(script.Parent:WaitForChild("World"):WaitForChild("ApartmentWorld"))
 local CommandRouter = require(Network:WaitForChild("CommandRouter"))
 local RemoteGateway = require(Network:WaitForChild("RemoteGateway"))
 
@@ -68,7 +70,14 @@ local roll = RollService.new({
 		return HttpService:GenerateGUID(false)
 	end,
 })
-local router = CommandRouter.new({ data = data, roll = roll, clock = os.clock, log = log })
-RemoteGateway.start({ data = data, router = router, log = log })
+local apartment = ApartmentService.new({ data = data })
+local router = CommandRouter.new({ data = data, roll = roll, apartment = apartment, clock = os.clock, log = log })
+RemoteGateway.start({
+	data = data,
+	apartment = apartment,
+	world = ApartmentWorld.new(),
+	router = router,
+	log = log,
+})
 
-print("[Boot] Gameplay services ready (F3: roll + inventory, EPHEMERAL profiles)")
+print("[Boot] Gameplay services ready (F4: roll, inventory, apartment placement; EPHEMERAL profiles)")

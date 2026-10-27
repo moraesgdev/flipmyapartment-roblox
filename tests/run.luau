@@ -313,6 +313,10 @@ require("./roll")(test, expect)
 
 require("./meshes")(test, expect)
 
+-- F4 apartment placement ------------------------------------------------------
+
+require("./placement")(test, expect)
+
 -- Rojo mapping ---------------------------------------------------------------
 
 test("default.project.json maps shared/server/client to the documented services", function()
