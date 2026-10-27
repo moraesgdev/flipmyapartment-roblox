@@ -43,7 +43,7 @@ function StateProjection.apartment(session: DataService.Session): Types.Apartmen
 	}
 end
 
-function StateProjection.snapshot(session: DataService.Session, now: number): ClientSnapshot
+function StateProjection.snapshot(session: DataService.Session, now: number, offer: Types.OfferView?): ClientSnapshot
 	local data = session.data
 	local inventory = table.create(#data.inventory)
 	for index, item in data.inventory do
@@ -73,6 +73,7 @@ function StateProjection.snapshot(session: DataService.Session, now: number): Cl
 		ephemeral = session.ephemeral,
 		placed = placed,
 		apartment = StateProjection.apartment(session),
+		offer = offer,
 	}
 end
 

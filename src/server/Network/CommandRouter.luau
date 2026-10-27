@@ -18,6 +18,7 @@ local Types = require(Shared:WaitForChild("Types"))
 
 local Services = script.Parent.Parent:WaitForChild("Services")
 local ApartmentService = require(Services:WaitForChild("ApartmentService"))
+local CustomerService = require(Services:WaitForChild("CustomerService"))
 local DataService = require(Services:WaitForChild("DataService"))
 local RollService = require(Services:WaitForChild("RollService"))
 local ProtocolValidator = require(script.Parent:WaitForChild("ProtocolValidator"))
@@ -33,6 +34,7 @@ export type CommandRouterDeps = {
 	data: DataService.DataService,
 	roll: RollService.RollService,
 	apartment: ApartmentService.ApartmentService,
+	customers: CustomerService.CustomerService,
 	clock: () -> number,
 	log: ((message: string) -> ())?,
 }
@@ -50,6 +52,10 @@ function CommandRouter.new(deps: CommandRouterDeps): CommandRouter
 	local cache = RequestCache.new(GameConfig.remoteLimits.requestIdCacheSize)
 	local log = deps.log or function(_message: string) end
 	local router = {} :: CommandRouter
+
+	local function snapshot(session: DataService.Session): Types.ClientSnapshot
+		return StateProjection.snapshot(session, deps.clock(), deps.customers.offerView(session))
+	end
 
 	local function ack(requestId: string, command: string, code: ResultCode, session: DataService.Session?): ServerAck
 		local message: ServerAck = {
@@ -89,13 +95,13 @@ function CommandRouter.new(deps: CommandRouterDeps): CommandRouter
 
 		if command.command == "SYNC" then
 			local message = ack(command.requestId, command.command, "OK", session)
-			message.snapshot = StateProjection.snapshot(session, deps.clock())
+			message.snapshot = snapshot(session)
 			return message
 		end
 
 		if command.stateRevision ~= session.data.revision then
 			local message = ack(command.requestId, command.command, "STALE_STATE", session)
-			message.snapshot = StateProjection.snapshot(session, deps.clock())
+			message.snapshot = snapshot(session)
 			return message
 		end
 
@@ -112,7 +118,29 @@ function CommandRouter.new(deps: CommandRouterDeps): CommandRouter
 				else deps.apartment.tryRemove(session, command.payload)
 			local message = ack(command.requestId, command.command, code, session)
 			-- Placement changes both lists; the full snapshot keeps the client exact.
-			message.snapshot = StateProjection.snapshot(session, deps.clock())
+			message.snapshot = snapshot(session)
+			return message
+		end
+
+		if command.command == "LIST" or command.command == "DECLINE" then
+			local code: ResultCode = if command.command == "LIST"
+				then deps.customers.tryList(session)
+				else deps.customers.tryDecline(session, command.payload)
+			local message = ack(command.requestId, command.command, code, session)
+			message.snapshot = snapshot(session)
+			return message
+		end
+
+		if command.command == "ACCEPT" or command.command == "COUNTER" then
+			local code: ResultCode, receipt
+			if command.command == "ACCEPT" then
+				code, receipt = deps.customers.tryAccept(session, command.payload)
+			else
+				code, receipt = deps.customers.tryCounter(session, command.payload)
+			end
+			local message = ack(command.requestId, command.command, code, session)
+			message.sale = receipt
+			message.snapshot = snapshot(session)
 			return message
 		end
 
@@ -126,7 +154,7 @@ function CommandRouter.new(deps: CommandRouterDeps): CommandRouter
 		if session == nil or session.state ~= "READY" then
 			return nil
 		end
-		return { kind = "snapshot", snapshot = StateProjection.snapshot(session, deps.clock()) }
+		return { kind = "snapshot", snapshot = snapshot(session) }
 	end
 
 	function router.forget(userId)

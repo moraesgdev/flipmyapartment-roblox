@@ -14,7 +14,7 @@ Strings.ROLLING = "ROLLING..."
 Strings.ODDS = "ODDS"
 Strings.INVENTORY = "INVENTORY"
 Strings.COINS = "COINS"
-Strings.TEST_PROFILE = "TEST PROFILE · NOT SAVED"
+Strings.TEST_PROFILE = "TEST PROFILE - NOT SAVED"
 Strings.TAP_TO_CONTINUE = "Tap to continue"
 Strings.PITY_HIT = "PITY GUARANTEE"
 Strings.ODDS_TITLE = "DROP ODDS"
@@ -28,11 +28,11 @@ Strings.MOVE = "MOVE"
 Strings.STORE = "STORE"
 Strings.CLOSE = "CLOSE"
 Strings.SPOT_OK = "Good spot - tap PLACE"
-Strings.PLACING_HINT = "Click to place · R rotate · Esc cancel"
+Strings.PLACING_HINT = "Click to place - R rotate - Esc cancel"
 Strings.SELECTED_HINT = "Move it or store it in your inventory"
 
 function Strings.roomInfo(placed: number, capacity: number, ratio: number): string
-	return `ROOM {placed}/{capacity} · {math.floor(ratio * 100 + 0.5)}% FLOOR`
+	return `ROOM {placed}/{capacity} - {math.floor(ratio * 100 + 0.5)}% FLOOR`
 end
 
 function Strings.cost(amount: number): string
@@ -68,8 +68,35 @@ local RESULT_MESSAGES: { [string]: string } = {
 	INVALID_POSITION = "Can't place it here.",
 	OCCUPIED = "Something is already there.",
 	CAP_REACHED = "All placement slots are in use.",
+	LISTING_NOT_READY = "Place furniture first (and keep the room under the occupancy cap).",
+	OFFER_EXPIRED = "That offer expired.",
+	INVALID_AMOUNT = "The buyer won't consider that amount.",
 	SERVER_ERROR = "Something went wrong. Nothing was charged.",
 }
+
+Strings.SELL = "SELL"
+Strings.UNLIST = "UNLIST"
+Strings.WAITING_BUYER = "Waiting for a buyer..."
+Strings.ACCEPT = "ACCEPT"
+Strings.DECLINE = "DECLINE"
+Strings.MAGNATE = "THE MAGNATE"
+Strings.COUNTER_REJECTED = "Counter rejected. The buyer is losing patience."
+
+function Strings.offerBreakdown(styleLabel: string, affinity: number, occupancy: number): string
+	return `Likes {styleLabel}: {math.floor(affinity * 100 + 0.5)}% match - Space x{string.format("%.2f", occupancy)}`
+end
+
+function Strings.offerFooter(expiresIn: number, patience: number): string
+	return `Expires in {math.ceil(expiresIn)}s - Patience {patience}`
+end
+
+function Strings.counter(percent: number, amount: number): string
+	return `+{percent}%  {Strings.formatNumber(amount)}`
+end
+
+function Strings.sold(amount: number, items: number): string
+	return `SOLD! +{Strings.formatNumber(amount)} coins for {items} items`
+end
 
 function Strings.result(code: Types.ResultCode): string
 	return RESULT_MESSAGES[code] or "Something went wrong."

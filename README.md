@@ -113,6 +113,14 @@ luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@rob
 
 4. **Studio (NOT RUN by the agent):** open `build/FlipMyApartment.rbxlx` (or `rojo serve` + plugin), press Play and expect `[Boot] Data valid: config v1, 30 furniture, 6 customers` in the server output and `[Client] Shared contracts loaded: 30 furniture, 6 customers` in the client output.
 
+## F5 selling (Studio QA)
+
+1. Place at least one item, press **SELL** (it turns into **UNLIST**).
+2. After ~15 s a buyer offer appears on the right: accept, decline or
+   counter (+10/+20/+30 %). A rejected counter costs one patience.
+3. Accepting removes the placed furniture and credits the coins; unplaced
+   inventory is kept. Placement is locked while listed (ADR-0010).
+
 ## F4 apartment placement (Studio QA)
 
 Each player gets an apartment plot (floor, baseboards, walls, doorway) and spawns on its porch. Open `build/FlipMyApartment.rbxlx`, press Play, roll a few items, then:
