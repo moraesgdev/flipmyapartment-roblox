@@ -16,6 +16,24 @@ type CommandName = Types.CommandName
 local ENVELOPE_KEYS = { requestId = true, command = true, stateRevision = true, payload = true }
 local REQUEST_ID_PATTERN = "^[%w%-_]+$"
 
+-- Required payload fields and their types; "integer" means a finite whole
+-- number within a sane range (domain bounds are checked by the service).
+local INTEGER_LIMIT = 1_000_000
+local FIELD_TYPES: { [string]: { [string]: string } } = {
+	PLACE = { itemUid = "string", cellX = "integer", cellZ = "integer", quarterTurns = "integer" },
+	REMOVE = { itemUid = "string" },
+	ACCEPT = { offerId = "string" },
+	DECLINE = { offerId = "string" },
+	COUNTER = { offerId = "string", amount = "integer" },
+	BUY_UPGRADE = { upgradeId = "string" },
+	BUY_APARTMENT_TIER = { tier = "integer" },
+	SET_AUTO_ROLL = { enabled = "boolean" },
+}
+
+local function isInteger(value: unknown): boolean
+	return type(value) == "number" and value == value and value % 1 == 0 and math.abs(value :: number) <= INTEGER_LIMIT
+end
+
 local ProtocolValidator = {}
 
 local function isNonNegativeInteger(value: unknown): boolean
@@ -73,6 +91,24 @@ function ProtocolValidator.validate(packet: unknown): (ClientCommand?, string?)
 		end
 		if valueType == "number" and ((value :: number) ~= value or math.abs(value :: number) == math.huge) then
 			return nil, "payload number not finite"
+		end
+	end
+	-- Every declared field is required and must have its declared type.
+	local fieldTypes = FIELD_TYPES[commandName]
+	if fieldTypes then
+		for field, expected in fieldTypes do
+			local value = fields[field]
+			if expected == "integer" then
+				if not isInteger(value) then
+					return nil, `field {field} must be an integer`
+				end
+			elseif expected == "string" then
+				if type(value) ~= "string" or #(value :: string) == 0 then
+					return nil, `field {field} must be a non-empty string`
+				end
+			elseif type(value) ~= expected then
+				return nil, `field {field} must be a {expected}`
+			end
 		end
 	end
 

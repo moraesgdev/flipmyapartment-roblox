@@ -12,6 +12,8 @@ local RarityMath = Loader.load("src/shared/Domain/RarityMath")
 local ProfileSchema = Loader.load("src/server/Domain/ProfileSchema")
 local DataService = Loader.load("src/server/Services/DataService")
 local RollService = Loader.load("src/server/Services/RollService")
+local ApartmentService = Loader.load("src/server/Services/ApartmentService")
+local CustomerService = Loader.load("src/server/Services/CustomerService")
 local CommandRouter = Loader.load("src/server/Network/CommandRouter")
 local ProtocolValidator = Loader.load("src/server/Network/ProtocolValidator")
 
@@ -40,10 +42,25 @@ local function world(options: { coins: number?, seed: number?, rng: any?, newUid
 			return `uid-{uidCounter}`
 		end,
 	})
-	local router = CommandRouter.new({ data = data, roll = roll, clock = clock })
+	local apartment = ApartmentService.new({ data = data })
+	local router = CommandRouter.new({
+		data = data,
+		roll = roll,
+		apartment = apartment,
+		customers = CustomerService.new({
+			data = data,
+			rng = SeededRng.new(11),
+			clock = clock,
+			newId = function()
+				return "id"
+			end,
+		}),
+		clock = clock,
+	})
 	return {
 		data = data,
 		roll = roll,
+		apartment = apartment,
 		router = router,
 		advance = function(seconds: number)
 			now += seconds
@@ -348,6 +365,8 @@ return function(test: Test, expect: Expect)
 			"rollCooldownSeconds",
 			"cooldownRemaining",
 			"ephemeral",
+			"placed",
+			"apartment",
 		}
 		local count = 0
 		for key in reply.snapshot do
@@ -433,8 +452,7 @@ return function(test: Test, expect: Expect)
 		local w = world()
 		expect(w.router.handle(42, packet("p-1", "ROLL", 0)).code == "PROFILE_NOT_READY", "no session")
 		local session = w.data.load(1)
-		local reply =
-			w.router.handle(1, packet("p-2", "PLACE", 0, { itemUid = "uid-1", cellX = 1, cellZ = 1, quarterTurns = 0 }))
+		local reply = w.router.handle(1, packet("p-2", "BUY_UPGRADE", 0, { upgradeId = "luck" }))
 		expect(reply.code == "INVALID_PAYLOAD" and session.data.revision == 0, reply.code)
 	end)
 

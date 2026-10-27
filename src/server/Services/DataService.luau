@@ -29,6 +29,9 @@ export type Session = {
 	ephemeral: boolean,
 	-- In-memory only (docs/05 §2): reset on every join.
 	rollCooldownEndsAt: number,
+	-- In-memory: listing state machine (F5) and the assigned world plot (0 = none).
+	apartmentState: Types.ApartmentState,
+	plotIndex: number,
 }
 
 export type Mutator = (draft: PlayerProfileData) -> ResultCode
@@ -74,6 +77,8 @@ function DataService.new(deps: DataServiceDeps): DataService
 			data = data,
 			ephemeral = true,
 			rollCooldownEndsAt = 0,
+			apartmentState = "EDITING",
+			plotIndex = 0,
 		}
 		sessions[userId] = session
 		log("[Data] EPHEMERAL test profile created (not persisted until F6)")

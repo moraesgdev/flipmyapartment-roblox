@@ -185,6 +185,21 @@ export type GameConfig = {
 		retryInitialSeconds: number,
 		retryMaxSeconds: number,
 	},
+	-- Apartment shell and plots (F4). Physical sizes in meters scale with
+	-- placement.studsPerMeter; the room footprint itself comes from apartmentTiers.
+	apartment: {
+		wallHeightMeters: number,
+		wallThicknessStuds: number,
+		-- Doorway kept clear of furniture, measured inward from the front wall.
+		entranceWidthMeters: number,
+		entranceDepthMeters: number,
+		porchDepthStuds: number,
+		plotGapStuds: number,
+		maxPlots: number,
+		floorColor: string,
+		wallColor: string,
+		trimColor: string,
+	},
 	debug: {
 		showroomEnabled: boolean,
 		serverDebugLog: boolean,
@@ -428,6 +443,18 @@ local config: GameConfig = {
 		retryMaxAttempts = 5,
 		retryInitialSeconds = 1,
 		retryMaxSeconds = 16,
+	},
+	apartment = {
+		wallHeightMeters = 2.7,
+		wallThicknessStuds = 1,
+		entranceWidthMeters = 1.6,
+		entranceDepthMeters = 1.0,
+		porchDepthStuds = 14,
+		plotGapStuds = 40,
+		maxPlots = 12,
+		floorColor = "#C8B49A",
+		wallColor = "#EDE7DD",
+		trimColor = "#2E333B",
 	},
 	debug = {
 		showroomEnabled = false,

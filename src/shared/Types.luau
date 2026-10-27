@@ -147,6 +147,7 @@ export type ListingSnapshot = {
 	apartmentRevision: number,
 	placedUids: { string },
 	sumBaseValue: number,
+	occupancyRatio: number,
 	createdServerTime: number,
 }
 
@@ -159,6 +160,33 @@ export type Offer = {
 	expiresAt: number,
 	patienceRemaining: number,
 	state: OfferState,
+	affinity: number,
+	styleMultiplier: number,
+	occupancyFactor: number,
+}
+
+-- Client view of the current offer: no budget, no RNG state.
+export type OfferView = {
+	offerId: string,
+	buyerId: string,
+	buyerName: string,
+	preferredStyle: Style,
+	dialogue: string,
+	isMagnate: boolean,
+	amount: number,
+	expiresIn: number,
+	patienceRemaining: number,
+	affinity: number,
+	styleMultiplier: number,
+	occupancyFactor: number,
+	-- Counter cap as a ratio of the offer (the budget stays secret).
+	maxCounterRatio: number,
+}
+
+export type SaleReceipt = {
+	buyerId: string,
+	amount: number,
+	itemsSold: number,
 }
 
 -- Protocol ------------------------------------------------------------------
@@ -193,6 +221,26 @@ export type ClientSnapshot = {
 	cooldownRemaining: number,
 	-- True while profiles are pre-F6 test data that is not saved.
 	ephemeral: boolean,
+	placed: { PlacedItem },
+	apartment: ApartmentView,
+	offer: OfferView?,
+}
+
+-- Client view of the player's apartment (render + local preview only; the
+-- server recomputes every placement from its own grid).
+export type ApartmentView = {
+	state: ApartmentState,
+	tier: number,
+	plotIndex: number,
+	-- World position of the room's floor corner (cell 0,0), floor top height.
+	originX: number,
+	originY: number,
+	originZ: number,
+	widthCells: number,
+	depthCells: number,
+	placementCapacity: number,
+	occupancyRatio: number,
+	maxOccupancyRatio: number,
 }
 
 -- Small post-command state; the full snapshot is only sent when needed.
@@ -221,6 +269,7 @@ export type ServerAck = {
 	summary: StateSummary?,
 	snapshot: ClientSnapshot?,
 	roll: RollResult?,
+	sale: SaleReceipt?,
 }
 
 export type ServerPush = {
